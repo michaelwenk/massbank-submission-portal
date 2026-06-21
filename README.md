@@ -25,7 +25,7 @@ alembic upgrade head             # create database tables
 uvicorn app.main:app --reload    # http://localhost:8000
 ```
 
-See [docs/Dev_Guide.docx](docs/Dev_Guide.md) for full setup including PostgreSQL, GitHub OAuth, and Java toolchain configuration.
+See [docs/Dev_Guide.md](docs/Dev_Guide.md) for full setup including PostgreSQL, GitHub OAuth, and Java toolchain configuration.
 
 ## Environment Variables
 
