@@ -364,7 +364,7 @@ On the submission detail page, this becomes a single pass/fail count at the top 
 ## 6. Running the application
 
 ```bash
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 The `--reload` flag is for local development only — it restarts the server automatically whenever a source file changes, which is convenient while iterating but adds unnecessary overhead in any environment where the code isn't actively being edited.
