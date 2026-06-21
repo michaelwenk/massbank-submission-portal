@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}About | MassBank-data Submission Portal{% endblock %}
+
+{% block content %}
+
+<section class="about-hero">
+    <div class="about-copy">
+        
+        <h2>About MassBank-data Submission Portal</h2>
+
+        <p>
+            This portal helps contributors prepare spectral data for MassBank, generating MassBank-format records, validating the records
+            and creating GitHub pull requests with minimal manual work.
+        </p>
+
+        <div class="hero-actions">
+            <a
+                class="secondary-btn"
+                href="/static/templates/massbank_submission_template.csv"
+                download>
+                ⇩ Download CSV Template
+            </a>
+        </div>
+    </div>
+
+</section>
+
+<section class="about-grid">
+    <article class="panel about-card">
+        <div class="about-icon">▤</div>
+        <h3>What this portal does</h3>
+        <p>
+            Converts submission files into structured
+            MassBank records with accession IDs, SPLASH keys, peak lists,
+            and validator-ready text files.
+        </p>
+    </article>
+
+    <article class="panel about-card">
+        <div class="about-icon">▥</div>
+        <h3>Supported files</h3>
+        <p>
+            Upload CSV metadata files and MSP spectral peak lists.
+            CSV-only peak list submission can also be supported for simpler workflows.
+        </p>
+    </article>
+
+    <article class="panel about-card">
+        <div class="about-icon">✓</div>
+        <h3>Validation first</h3>
+        <p>
+            Missing fields, formatting issues, precursor information problems,
+            and MassBank record errors are shown before GitHub submission.
+        </p>
+    </article>
+
+    <article class="panel about-card">
+        <div class="about-icon">⌘</div>
+        <h3>GitHub pull requests</h3>
+        <p>
+            Validated records are committed into respective contributor folders and used
+            to create pull requests against a configured MassBank-data fork.
+        </p>
+    </article>
+</section>
+
+<section class="panel massbank-data-strip">
+    <div>
+        <h3>About MassBank-data</h3>
+        <p>
+            MassBank-data is the official repository for community contributed
+            open mass spectral records.
+        </p>
+    </div>
+
+    <a
+        class="secondary-btn"
+        href="https://github.com/MassBank/MassBank-data"
+        target="_blank"
+        rel="noopener">
+        Visit MassBank-data
+    </a>
+</section>
+
+{% endblock %}

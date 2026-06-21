@@ -1,0 +1,11 @@
+.layout {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: clamp(260px, 18vw, 310px) minmax(0, 1fr);
+}
+
+.main {
+    width: min(100%, 1500px);
+    margin: 0 auto;
+    padding: 0 clamp(1rem, 2vw, 2rem) 2rem;
+}

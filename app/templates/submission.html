@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Submission | MassBank-data Submission Portal{% endblock %}
+
+{% block content %}
+
+<section class="submission-hero">
+    <div>
+        <p class="eyebrow">New submission</p>
+        <h2>Upload MassBank records</h2>
+        <p>
+            Provide shared submission details, contributor information, and upload CSV/MSP files for validation and record generation.
+        </p>
+    </div>
+</section>
+
+{% if github_user %}
+    <section class="panel">
+        <strong>GitHub connected:</strong>
+        {{ github_user.username }}
+
+        <a class="secondary-btn" href="/auth/logout">
+            Log out
+        </a>
+    </section>
+{% else %}
+    <section class="panel">
+        <strong>GitHub login required.</strong>
+        <a class="github-login-btn" href="/auth/github/login">Login with GitHub</a>
+    </section>
+{% endif %}
+
+{% if github_user %}
+
+<form class="submission-form" method="post" action="/upload/precheck" enctype="multipart/form-data">
+
+    <section class="panel submission-section">
+        <div class="section-heading">
+            <span class="step-badge">1</span>
+            <div>
+                <h3>Submission Details</h3>
+                <p>These values are shared across all records in this submission.</p>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <label>
+                Authors <span>*</span>
+                <textarea name="authors" required placeholder="Elapavalore, A.; Kondić, T.; Müller, J.; Schymanski, E."></textarea>
+                <small>Copy-paste multiple names. Accents and special characters are allowed.</small>
+            </label>
+
+            <label>
+                Contributor <span>*</span>
+
+                <input
+                    list="contributors"
+                    name="contributor"
+                    required
+                    placeholder="e.g. LCSB"
+                    autocomplete="off">
+
+                <datalist id="contributors">
+                    {% for contributor in contributors %}
+                        <option value="{{ contributor }}">
+                    {% endfor %}
+                </datalist>
+
+                <small>
+                    Choose an existing contributor or enter a new contributor name.
+                </small>
+            </label>
+
+            <label>
+                License <span>*</span>
+                <select name="license" required>
+                    <option value="CC BY" selected>CC BY</option>
+                    <option value="CC0">CC0</option>
+                    <option value="CC BY-SA">CC BY-SA</option>
+                    <option value="CC BY-NC">CC BY-NC</option>
+                    <option value="CC BY-NC-SA">CC BY-NC-SA</option>
+                </select>
+            </label>
+
+            <label>
+                Copyright
+                <input name="copyright" placeholder="Copyright © 2026 by ...">
+            </label>
+
+            <label>
+                Contact email
+                <input type="email" name="contact_email" placeholder="name@example.org">
+            </label>
+        </div>
+
+        <details class="optional-block">
+            <summary>+ Add publication / project details</summary>
+
+            <div class="form-grid">
+                <label>
+                    Publication
+                    <textarea name="publication" placeholder="Author(s), title, journal, year. DOI if available."></textarea>
+                </label>
+
+                <label>
+                    Project
+                    <input name="project" placeholder="e.g. ENTACT / NORMAN / LCSB project">
+                </label>
+
+                <label class="full-width">
+                    Submission notes
+                    <textarea name="submission_notes" placeholder="Any extra information for reviewers."></textarea>
+                </label>
+            </div>
+        </details>
+    </section>
+
+    <section class="panel submission-section">  
+    <div class="section-heading">
+        <span class="step-badge">2</span>
+        <div>
+            <h3>Instrument Information</h3>
+            <p>Instrument settings shared across all generated records.</p>
+        </div>
+    </div>
+
+    <div class="form-grid">
+        <label>
+            Instrument Type <span>*</span>
+            <input type="text"
+                   name="instrument_type"
+                   placeholder="LC-ESI-QTOF"
+                   required>
+        </label>
+
+        <label>
+            Instrument Name <span>*</span>
+            <input type="text"
+                   name="instrument_name"
+                   placeholder="Agilent 6545 Q-TOF LC/MS"
+                   required>
+        </label>
+
+        <label>
+            Ionization Method <span>*</span>
+            <input type="text"
+                   name="ionization_method"
+                   placeholder="ESI"
+                   required>
+        </label>
+
+        <label>
+            Fragmentation Mode <span>*</span>
+            <input type="text"
+                   name="fragmentation_mode"
+                   placeholder="CID"
+                   required>
+        </label>
+    </div>
+</section>
+
+<section class="panel submission-section">
+    <div class="section-heading">
+        <span class="step-badge">3</span>
+        <div>
+            <h3>Chromatography Information</h3>
+            <p>LC method information used in MassBank record generation.</p>
+        </div>
+    </div>
+
+    <div class="form-grid">
+        <label>
+            Column Name
+            <input type="text"
+                   name="column_name"
+                   placeholder="Acquity BEH C18 1.7 µm, 2.1 × 150 mm (Waters)">
+        </label>
+
+        <label>
+            Flow Rate
+            <input type="text"
+                   name="flow_rate"
+                   placeholder="0.20 mL/min">
+        </label>
+
+        <label>
+            Mobile Phase A
+            <input type="text"
+                   name="solvent_a"
+                   placeholder="0.1% formic acid">
+        </label>
+
+        <label>
+            Mobile Phase B
+            <input type="text"
+                   name="solvent_b"
+                   placeholder="Methanol">
+        </label>
+
+        <label class="full-width">
+            Flow Gradient
+            <textarea name="flow_gradient"
+                      placeholder="90/10 at 0-2 min, 0/100 at 15-20 min, 90/10 at 20.1-30 min"></textarea>
+        </label>
+    </div>
+</section>
+
+    <section class="panel submission-section">
+        <div class="section-heading">
+            <span class="step-badge">4</span>
+            <div>
+                <h3>Upload Files</h3>
+                <p>Upload your CSV metadata file and optional MSP peak list file.</p>
+            </div>
+        </div>
+
+        <div class="upload-grid">
+            <label class="upload-card">
+                <strong>CSV metadata file</strong>
+                <span>Required · one row per MassBank record</span>
+                <input type="file" name="csv_file" accept=".csv" required>
+            </label>
+
+            <label class="upload-card">
+                <strong>MSP peak list file</strong>
+                <span>Optional · spectral peaks and spectrum metadata</span>
+                <input type="file" name="msp_file" accept=".msp,.txt">
+            </label>
+        </div>
+    </section>
+
+    <div class="form-actions">
+        <button class="primary-btn submit-btn" id="precheckBtn" type="submit">
+            <span class="btn-label">Run Input Precheck</span>
+            <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+        <a class="secondary-btn" href="/documentation">View CSV Template</a>
+    </div>
+
+</form>
+{% else %}
+
+<section class="panel">
+    <p>Please login with GitHub before creating a submission.</p>
+</section>
+
+{% endif %}
+
+<script>
+    const form = document.querySelector(".submission-form");
+    const button = document.querySelector("#precheckBtn");
+
+    form.addEventListener("submit", () => {
+        button.classList.add("is-loading");
+        button.disabled = true;
+        button.querySelector(".btn-label").textContent = "Running precheck...";
+    });
+</script>
+
+{% endblock %}

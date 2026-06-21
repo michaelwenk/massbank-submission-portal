@@ -1,0 +1,118 @@
+.contact-hero {
+    padding: clamp(1.8rem, 4vw, 3.5rem);
+    border: 1px solid var(--border);
+    border-radius: 1.5rem;
+    background:
+        radial-gradient(circle at 10% 20%, rgba(148,163,184,0.22), transparent 30%),
+        radial-gradient(circle at 85% 70%, rgba(59,130,246,0.14), transparent 32%),
+        linear-gradient(135deg, rgba(239,246,255,0.95), rgba(255,255,255,0.72));
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.10);
+}
+
+.contact-hero h2 {
+    margin: 0 0 1rem;
+    font-size: clamp(2.4rem, 5vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: -0.06em;
+}
+
+.contact-hero p {
+    max-width: 48rem;
+    margin: 0;
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
+
+.contact-grid {
+    margin-top: 1.2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: 1rem;
+}
+
+.contact-card {
+    min-height: 18rem;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.contact-avatar,
+.contact-logo,
+.contact-icon {
+    width: 4.2rem;
+    height: 4.2rem;
+    margin-bottom: 1.4rem;
+    border-radius: 1.2rem;
+    display: grid;
+    place-items: center;
+    color: var(--primary);
+    background: linear-gradient(135deg, rgba(99,102,241,0.12), rgba(59,130,246,0.08));
+    border: 1px solid rgba(99,102,241,0.14);
+    box-shadow: 0 12px 28px rgba(79,70,229,0.08);
+    font-weight: 900;
+}
+
+.contact-photo {
+    width: 7rem;
+    height: 7rem;
+
+    margin-bottom: 1.4rem;
+
+    border-radius: 999px;
+
+    overflow: hidden;
+
+    border: 4px solid rgba(255,255,255,0.7);
+
+    box-shadow:
+        0 14px 34px rgba(15,23,42,0.12);
+
+    background: rgba(255,255,255,0.7);
+
+    flex-shrink: 0;
+}
+
+.contact-photo img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    display: block;
+}
+
+.contact-logo img {
+    width: 2.8rem;
+    height: 2.8rem;
+    object-fit: contain;
+}
+
+.contact-card h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+}
+
+.contact-card p {
+    margin: 0 0 1rem;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.contact-card a:not(.secondary-btn) {
+    color: var(--primary-2);
+    font-weight: 800;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.contact-card a:not(.secondary-btn):hover {
+    text-decoration: underline;
+}
+
+.issue-card .secondary-btn {
+    margin-top: auto;
+}

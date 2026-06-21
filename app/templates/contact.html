@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Contact | MassBank-data Submission Portal{% endblock %}
+
+{% block content %}
+
+<section class="contact-hero">
+    <h2>Contact</h2>
+    <p>
+        Get help with MassBank submissions, scientific questions,
+        consortium communication, or GitHub record issues.
+    </p>
+</section>
+
+<section class="contact-grid">
+
+    <article class="panel contact-card lead-card">
+        <div class="contact-photo">
+            <img
+                src="/static/images/Anjana.jpg"
+                alt="Anjana Elapavalore"
+            >
+        </div>
+
+        <h3>Anjana Elapavalore</h3>
+        <p>Lead Developer & Primary Contact</p>
+
+        <a href="mailto:anjana.natarajan@uni.lu">
+            anjana.elapavalore@uni.lu
+        </a>
+    </article>
+
+    <article class="panel contact-card">
+        <div class="contact-photo">
+            <img
+                src="/static/images/Emma_Schymanski.png"
+                alt="Emma Schymanski"
+            >
+        </div>
+        <h3>Emma Schymanski</h3>
+        <p>Scientific Contact</p>
+
+        <a href="mailto:emma.schymanski@uni.lu">
+            emma.schymanski@uni.lu
+        </a>
+    </article>
+
+    <article class="panel contact-card">
+        <div class="contact-logo">
+            <img src="/static/images/massbank_icon.svg" alt="MassBank Logo">
+        </div>
+
+        <h3>MassBank Consortium</h3>
+        <p>General MassBank Communication</p>
+
+        <a href="mailto:massbank@massbank.eu">
+            massbank@massbank.eu
+        </a>
+    </article>
+
+    <article class="panel contact-card issue-card">
+        <div class="contact-logo">
+            <img src="/static/images/github-icon.svg" alt="GitHub Logo">
+        </div>
+
+        <h3>Submission or Record Issues</h3>
+        <p>
+            Alternatively, for any MassBank-data submission, record issues, or repository-related
+            problems, raise an issue on GitHub.
+        </p>
+
+        <a
+            class="secondary-btn"
+            href="https://github.com/MassBank/MassBank-data/issues"
+            target="_blank"
+            rel="noopener">
+            Open GitHub Issues
+        </a>
+    </article>
+
+</section>
+
+{% endblock %}

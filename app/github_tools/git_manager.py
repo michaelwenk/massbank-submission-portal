@@ -1,0 +1,214 @@
+from pathlib import Path
+import subprocess
+import time
+import requests
+
+from app.config import REPOS_DIR
+from app.config import REPOS_DIR, PR_TARGET_OWNER, PR_TARGET_REPO, PR_TARGET_BASE_BRANCH
+
+
+
+
+UPSTREAM_OWNER = "MassBank"
+UPSTREAM_REPO = "MassBank-data"
+GITHUB_API = "https://api.github.com"
+
+
+def _headers(access_token: str) -> dict:
+    return {
+        "Authorization": f"Bearer {access_token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+
+def _run_git(args: list[str], cwd: Path | None = None, env: dict | None = None):
+    result = subprocess.run(
+        ["git", *args],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"Git command failed: git {' '.join(args)}\n"
+            f"{result.stderr or result.stdout}"
+        )
+
+    return result
+
+def _git_env_with_token(access_token: str) -> dict:
+    import os
+    askpass_script = Path("/tmp/_git_askpass.sh")
+    askpass_script.write_text(f"#!/bin/sh\necho '{access_token}'\n", encoding="utf-8")
+    askpass_script.chmod(0o700)
+    env = os.environ.copy()
+    env["GIT_ASKPASS"] = str(askpass_script)
+    env["GIT_USERNAME"] = "x-access-token"
+    return env
+
+
+def ensure_user_fork(github_username: str, access_token: str) -> None:
+    fork_url = f"{GITHUB_API}/repos/{github_username}/{UPSTREAM_REPO}"
+
+    existing = requests.get(fork_url, headers=_headers(access_token), timeout=30)
+
+    if existing.status_code == 200:
+        return
+
+    create_url = f"{GITHUB_API}/repos/{UPSTREAM_OWNER}/{UPSTREAM_REPO}/forks"
+
+    created = requests.post(
+        create_url,
+        headers=_headers(access_token),
+        json={"default_branch_only": False},
+        timeout=30,
+    )
+
+    if created.status_code not in (202, 200):
+        raise RuntimeError(
+            f"Could not create fork: {created.status_code}\n{created.text}"
+        )
+
+    # GitHub creates forks asynchronously.
+    for _ in range(30):
+        check = requests.get(fork_url, headers=_headers(access_token), timeout=30)
+        if check.status_code == 200:
+            return
+        time.sleep(2)
+
+    raise RuntimeError("Fork was requested, but GitHub did not make it available yet.")
+
+
+def ensure_local_clone(github_username: str, access_token: str, contributor: str) -> Path:
+    repo_root = REPOS_DIR / github_username / UPSTREAM_REPO
+    repo_root.parent.mkdir(parents=True, exist_ok=True)
+
+    clone_url = f"https://github.com/{github_username}/{UPSTREAM_REPO}.git"
+
+    git_env = _git_env_with_token(access_token)
+
+    if (repo_root / ".git").exists():
+        _run_git(["fetch", "origin"], cwd=repo_root, env=git_env)
+        _run_git(["sparse-checkout", "init", "--cone"], cwd=repo_root)
+        _run_git(["sparse-checkout", "set", contributor], cwd=repo_root)
+        _run_git(["checkout", "main"], cwd=repo_root)
+        return repo_root
+
+    if repo_root.exists():
+        raise RuntimeError(
+            f"Folder exists but is not a Git repository:\n{repo_root}\n"
+            "Delete this folder once, then try again."
+        )
+
+    _run_git([
+        "clone",
+        "--filter=blob:none",
+        "--sparse",
+        "--no-checkout",
+        clone_url,
+        str(repo_root),
+    ], env=git_env)
+
+    _run_git(["sparse-checkout", "init", "--cone"], cwd=repo_root)
+    _run_git(["sparse-checkout", "set", contributor], cwd=repo_root)
+    _run_git(["checkout", "main"], cwd=repo_root)
+
+    return repo_root
+
+
+def create_submission_branch(repo_root: Path, submission_id) -> str:
+    branch_name = f"submission/{submission_id}"
+
+    _run_git(["checkout", "main"], cwd=repo_root)
+    _run_git(["pull", "origin", "main"], cwd=repo_root)
+    _run_git(["checkout", "-B", branch_name], cwd=repo_root)
+
+    return branch_name
+
+def configure_sparse_checkout(repo_root: Path, contributor: str) -> None:
+    _run_git(["sparse-checkout", "init", "--cone"], cwd=repo_root)
+    _run_git(["sparse-checkout", "set", contributor], cwd=repo_root)
+
+def prepare_submission_repo(
+    github_username: str,
+    access_token: str,
+    submission_id,
+    contributor: str,
+) -> tuple[Path, str]:
+
+    ensure_user_fork(github_username, access_token)
+
+    repo_root = ensure_local_clone(
+        github_username=github_username,
+        access_token=access_token,
+        contributor=contributor,
+    )
+
+    branch_name = create_submission_branch(
+        repo_root,
+        submission_id,
+    )
+
+    return repo_root, branch_name
+
+def commit_and_push_submission(
+    repo_root: Path,
+    contributor: str,
+    submission_id,
+    branch_name: str,
+    access_token: str,
+) -> None:
+    git_env = _git_env_with_token(access_token)
+    _run_git(["add", contributor], cwd=repo_root)
+
+    status = _run_git(["status", "--porcelain"], cwd=repo_root)
+
+    if not status.stdout.strip():
+        raise RuntimeError("No generated record changes found to commit.")
+
+    _run_git(
+        [
+            "commit",
+            "-m",
+            f"Add MassBank records for submission {submission_id}",
+        ],
+        cwd=repo_root,
+    )
+
+    _run_git(["push", "-u", "origin", branch_name, "--force-with-lease"], cwd=repo_root, env=git_env)
+
+def create_pull_request(
+    github_username: str,
+    access_token: str,
+    submission_id,
+    contributor: str,
+    branch_name: str,
+) -> dict:
+    url = f"{GITHUB_API}/repos/{PR_TARGET_OWNER}/{PR_TARGET_REPO}/pulls"
+
+    payload = {
+        "title": f"Add MassBank records for {contributor}",
+        "head": f"{github_username}:{branch_name}",
+        "base": PR_TARGET_BASE_BRANCH,
+        "body": (
+            f"Automated test submission from MassBank Submission Portal.\n\n"
+            f"Submission ID: {submission_id}\n"
+            f"Contributor: {contributor}"
+        ),
+    }
+
+    response = requests.post(
+        url,
+        headers=_headers(access_token),
+        json=payload,
+        timeout=30,
+    )
+
+    if response.status_code not in (200, 201):
+        raise RuntimeError(
+            f"Could not create pull request: {response.status_code}\n{response.text}"
+        )
+
+    return response.json()

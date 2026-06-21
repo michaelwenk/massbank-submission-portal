@@ -1,0 +1,67 @@
+.topbar {
+    min-height: 4.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.topbar-left,
+.topbar-right {
+    display: flex;
+    align-items: center;
+}
+
+.topbar-right {
+    gap: 0.8rem;
+}
+
+.unilu-card {
+    height: 3.2rem;
+    width: 9.5rem;
+    display: flex;
+    align-items: center;
+    padding: 0.35rem 0.6rem;
+    border-radius: 0.9rem;
+    background: rgba(255,255,255,9);
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.unilu-card img {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+html[data-theme="dark"] .unilu-card {
+    background: rgba(255,255,255,0.92);
+}
+
+.theme-button {
+    width: 2.8rem;
+    height: 2.8rem;
+    border-radius: 0.9rem;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: grid;
+    place-items: center;
+}
+
+.status-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    min-height: 2.8rem;
+    padding: 0 1.1rem;
+    border: 1px solid #bfdbfe;
+    border-radius: 0.9rem;
+    background: rgba(255,255,255,0.65);
+    color: #1d4ed8 !important;
+    text-decoration: none;
+    font-weight: 800;
+}

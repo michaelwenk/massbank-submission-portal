@@ -1,0 +1,24 @@
+.primary-btn,
+.secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.8rem;
+    padding: 0.8rem 1.3rem;
+    border-radius: 0.8rem;
+    text-decoration: none;
+    font-weight: 900;
+    font-size: 0.95rem;
+}
+
+.primary-btn {
+    color: white;
+    background: linear-gradient(135deg, #4f46e5, #2563eb);
+    box-shadow: 0 12px 30px rgba(79, 70, 229, 0.28);
+}
+
+.secondary-btn {
+    color: #1d4ed8;
+    border: 1px solid #818cf8;
+    background: rgba(255,255,255,0.52);
+}

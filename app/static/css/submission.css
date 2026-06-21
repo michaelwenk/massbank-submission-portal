@@ -1,0 +1,186 @@
+.submission-hero {
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border: 1px solid var(--border);
+    border-radius: 1.5rem;
+    background:
+        radial-gradient(circle at 12% 20%, rgba(99,102,241,0.16), transparent 32%),
+        linear-gradient(135deg, rgba(255,255,255,0.92), rgba(239,246,255,0.72));
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.10);
+}
+
+html[data-theme="dark"] .submission-hero {
+    background:
+        radial-gradient(circle at 12% 20%, rgba(99,102,241,0.20), transparent 32%),
+        linear-gradient(135deg, rgba(15,23,42,0.95), rgba(30,41,59,0.78));
+}
+
+.submission-hero h2 {
+    margin: 0.35rem 0 0.85rem;
+    font-size: clamp(2rem, 3vw, 3rem);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+}
+
+.submission-hero p {
+    max-width: 54rem;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.submission-form {
+    margin-top: 1.2rem;
+    display: grid;
+    gap: 1.2rem;
+}
+
+.submission-section {
+    padding: clamp(1.2rem, 3vw, 2rem);
+}
+
+.submit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.btn-spinner {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid rgba(255,255,255,0.45);
+    border-top-color: #fff;
+    border-radius: 999px;
+    display: none;
+    animation: spin 0.8s linear infinite;
+}
+
+.submit-btn.is-loading .btn-spinner {
+    display: inline-block;
+}
+
+.submit-btn:disabled {
+    cursor: wait;
+    opacity: 0.85;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.section-heading {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+}
+
+.section-heading h3 {
+    margin: 0;
+}
+
+.section-heading p {
+    margin: 0.35rem 0 0;
+    color: var(--muted);
+}
+
+.step-badge {
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 0.9rem;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    font-weight: 800;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+}
+
+.form-grid label,
+.upload-card {
+    display: grid;
+    gap: 0.45rem;
+}
+
+.form-grid span {
+    color: var(--danger);
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+    padding: 0.85rem 1rem;
+    color: var(--text);
+    background: var(--card);
+    font: inherit;
+    outline: none;
+}
+
+textarea {
+    min-height: 7rem;
+    resize: vertical;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: rgba(79,70,229,0.55);
+    box-shadow: 0 0 0 4px rgba(79,70,229,0.12);
+}
+
+small {
+    color: var(--muted);
+    line-height: 1.45;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.optional-block {
+    margin-top: 1.4rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+}
+
+.optional-block summary {
+    cursor: pointer;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 1rem;
+}
+
+.upload-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+}
+
+.upload-card {
+    padding: 1.4rem;
+    border: 1px dashed rgba(99,102,241,0.35);
+    border-radius: 1.2rem;
+    background: rgba(255,255,255,0.48);
+}
+
+html[data-theme="dark"] .upload-card {
+    background: rgba(15,23,42,0.55);
+}
+
+.upload-card span {
+    color: var(--muted);
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}

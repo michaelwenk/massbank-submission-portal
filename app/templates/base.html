@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <title>{% block title %}MassBank-data Submission Portal{% endblock %}</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="/static/css/app.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div>
+            <div class="brand">
+                <div class="logo">
+                    <img src="/static/images/massbank_icon.svg" alt="MassBank Logo">
+                </div>
+
+                <div class="brand-copy">
+                    <h1>MassBank-data</h1>
+                    <p>Submission Portal</p>
+                </div>
+            </div>
+
+            <nav class="side-nav">
+                <a class="{% if request.url.path == '/' %}active{% endif %}" href="/">⌂ Home</a>
+                <a class="{% if request.url.path == '/upload' %}active{% endif %}" href="/upload">⇧ Upload Submission</a>
+                <a class="{% if request.url.path == '/documentation' %}active{% endif %}" href="/documentation">▤ Documentation</a>
+                <a class="{% if request.url.path == '/about' %}active{% endif %}" href="/about">ⓘ About</a>
+                <a class="{% if request.url.path == '/contact' %}active{% endif %}" href="/contact">✉ Contact</a>
+            </nav>
+        </div>
+
+        <div class="sidebar-footer">
+
+            <div class="lcsb-footer-logo">
+                <a href="https://www.uni.lu/lcsb-en/" target="_blank" rel="noopener" aria-label="LCSB">
+                    <img src="/static/images/uni-lcsb.png" alt="Luxembourg Centre for Systems Biomedicine">
+                </a>
+            </div>
+
+            <div class="unilu-socials">
+                <a href="https://lu.linkedin.com/school/university-of-luxembourg/" target="_blank" rel="noopener" aria-label="LinkedIn">
+                    <img src="/static/images/linkedin.svg" alt="LinkedIn">
+                </a>
+
+                <a href="https://www.instagram.com/uni.lu/" target="_blank" rel="noopener" aria-label="Instagram">
+                    <img src="/static/images/instagram.svg" alt="Instagram">
+                </a>
+
+                <a href="https://www.facebook.com/uni.lu" target="_blank" rel="noopener" aria-label="Facebook">
+                    <img src="/static/images/facebook.svg" alt="Facebook">
+                </a>
+
+                <a href="https://www.youtube.com/@uni_lu" target="_blank" rel="noopener" aria-label="YouTube">
+                    <img src="/static/images/youtube.svg" alt="YouTube">
+                </a>
+
+                <a href="https://bsky.app/profile/uni.lu" target="_blank" rel="noopener" aria-label="Bluesky">
+                    <img src="/static/images/bluesky.svg" alt="Bluesky">
+                </a>
+
+                <a href="https://www.threads.com/@uni.lu" target="_blank" rel="noopener" aria-label="Threads">
+                    <img src="/static/images/Threads.svg" alt="Threads">
+                </a>
+            </div>
+
+            <p class="sidebar-copyright">
+                © 2026 Université du Luxembourg
+            </p>
+
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div class="topbar-left">
+                <div class="unilu-card">
+                    <img src="/static/images/uni-logo.png" alt="University of Luxembourg">
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <button class="theme-button" id="themeBtn" type="button" aria-label="Toggle theme">
+                    🌙
+                </button>
+
+                <a class="status-btn" href="/status">
+                    ▣ Submission Status
+                </a>
+            </div>
+        </header>
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+</div>
+
+<script src="/static/js/app.js"></script>
+
+</body>
+</html>

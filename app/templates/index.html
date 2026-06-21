@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}MassBank-data Submission Portal{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    
+    <div class="hero-text">
+        <p class="eyebrow">Welcome to the</p>
+
+        <h2>MassBank-data Submission Portal</h2>
+
+        <p class="hero-desc">
+            Submit your mass spectral data in CSV and MSP format.
+            We validate, convert, and help you contribute to MassBank.
+        </p>
+
+        <div class="hero-actions">
+
+            {% if github_user %}
+
+                <div class="github-user-pill">
+                    <img src="{{ github_user.avatar_url }}" alt="GitHub avatar">
+
+                    <div>
+                        <strong>{{ github_user.username }}</strong>
+                        <span>Connected with GitHub</span>
+                    </div>
+                </div>
+
+            {% else %}
+
+                <a class="github-login-btn" href="/auth/github/login">
+
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 0.5C5.65 0.5 0.5 5.65 0.5 12
+                                c0 5.08 3.29 9.38 7.86 10.9
+                                c0.58 0.11 0.79-0.25 0.79-0.56
+                                c0-0.28-0.01-1.02-0.02-2
+                                c-3.2 0.7-3.88-1.54-3.88-1.54
+                                c-0.52-1.33-1.28-1.68-1.28-1.68
+                                c-1.05-0.72 0.08-0.71 0.08-0.71
+                                c1.16 0.08 1.77 1.19 1.77 1.19
+                                c1.03 1.77 2.7 1.26 3.36 0.96
+                                c0.1-0.75 0.4-1.26 0.73-1.55
+                                c-2.55-0.29-5.24-1.28-5.24-5.69
+                                c0-1.26 0.45-2.29 1.19-3.09
+                                c-0.12-0.29-0.52-1.46 0.11-3.05
+                                c0 0 0.97-0.31 3.19 1.18
+                                c0.93-0.26 1.92-0.39 2.91-0.39
+                                c0.99 0 1.98 0.13 2.91 0.39
+                                c2.22-1.5 3.19-1.18 3.19-1.18
+                                c0.63 1.59 0.23 2.76 0.11 3.05
+                                c0.74 0.8 1.19 1.83 1.19 3.09
+                                c0 4.42-2.69 5.39-5.25 5.68
+                                c0.41 0.36 0.78 1.09 0.78 2.2
+                                c0 1.59-0.01 2.87-0.01 3.26
+                                c0 0.31 0.21 0.68 0.8 0.56
+                                C20.21 21.38 23.5 17.08 23.5 12
+                                C23.5 5.65 18.35 0.5 12 0.5z"/>
+                    </svg>
+
+                    <span>Login with GitHub</span>
+
+                </a>
+
+            {% endif %}
+
+            <a class="primary-btn" href="/upload">
+                ⇧ Start a New Submission
+            </a>
+
+            <a class="secondary-btn" href="/documentation">
+                ▭ View Documentation
+            </a>
+
+        </div>
+    </div>
+
+    <div class="about-visual" aria-hidden="true">
+
+        <div class="pipeline-card">
+
+            <div class="pipeline-glow"></div>
+
+            <div class="pipeline-step step-1">
+                <span class="pipeline-dot"></span>
+                <div>
+                    <strong>CSV / MSP</strong>
+                    <p>Upload spectral submission files</p>
+                </div>
+            </div>
+
+            <div class="pipeline-line"></div>
+
+            <div class="pipeline-step step-2">
+                <span class="pipeline-dot"></span>
+                <div>
+                    <strong>Data Parsing & Pre-checks</strong>
+                    <p>Read metadata, peaks, and required fields</p>
+                </div>
+            </div>
+
+            <div class="pipeline-line"></div>
+
+            <div class="pipeline-step step-3">
+                <span class="pipeline-dot"></span>
+                <div>
+                    <strong>MassBank Record Generation</strong>
+                    <p>Create ACCESSION, SPLASH, and peak sections</p>
+                </div>
+            </div>
+
+            <div class="pipeline-line"></div>
+
+            <div class="pipeline-step step-4">
+                <span class="pipeline-dot"></span>
+                <div>
+                    <strong>MassBank Validation</strong>
+                    <p>Run validator before submission</p>
+                </div>
+            </div>
+
+            <div class="pipeline-line"></div>
+
+            <div class="pipeline-step step-5">
+                <span class="pipeline-dot"></span>
+                <div>
+                    <strong>GitHub Pull Request</strong>
+                    <p>Commit records and open PR</p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+
+<section class="dashboard-single">
+    <div class="panel">
+        <div class="panel-header">
+            <h3>Latest Submissions</h3>
+            <a href="/status">View all</a>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Contributor</th>
+                    <th>Status</th>
+                    <th>Updated</th>
+                    <th>PR</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                        {% for submission in latest_submissions %}
+                        <tr>
+
+                            <td>
+                                <a href="/submission/{{ submission.id }}">
+                                    {{ submission.id|string|truncate(8, True, "") }}
+                                </a>
+                            </td>
+
+                            <td>{{ submission.contributor }}</td>
+
+                            <td>
+                                {% if "failed" in submission.status %}
+                                    <span class="badge red-badge">
+                                        {{ submission.status.replace("_", " ").title() }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge green-badge">
+                                        {{ submission.status.replace("_", " ").title() }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ submission.updated_at.strftime("%b %d, %Y") }}
+                            </td>
+
+                            <td>—</td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5">No submissions yet.</td>
+                        </tr>
+
+                        {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="feature-strip">
+    <div>
+        <strong>🛡 Secure & Reliable</strong>
+        <p>Your data is used only for MassBank submission.</p>
+    </div>
+
+    <div>
+        <strong>✓ MassBank Compliant</strong>
+        <p>Follows record format and validation rules.</p>
+    </div>
+
+    <div>
+        <strong>♧ Open Community</strong>
+        <p>Contribute to open spectral data.</p>
+    </div>
+</section>
+
+{% endblock %}

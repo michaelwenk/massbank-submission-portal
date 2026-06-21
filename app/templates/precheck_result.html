@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}CSV Precheck | MassBank-data Submission Portal{% endblock %}
+
+{% block content %}
+
+<section class="result-hero">
+    <p class="eyebrow">CSV precheck</p>
+    <p>
+    Submission ID:
+    <a href="/submission/{{ submission_id }}">
+        {{ submission_id }}
+    </a>
+    </p>
+
+    {% if precheck.valid %}
+        <h2>CSV precheck passed</h2>
+        <p>
+            Your file contains the required fields and {{ precheck.row_count }} data rows.
+            You can now proceed with MassBank record generation.
+        </p>
+    {% else %}
+        <h2>CSV precheck failed</h2>
+        <p>
+            Please correct the issues below and upload the CSV again.
+        </p>
+    {% endif %}
+</section>
+
+<section class="result-summary-grid">
+    <article class="result-stat">
+        <span>GitHub user</span>
+        <strong>{{ github_username }}</strong>
+    </article>
+
+    <article class="result-stat">
+        <span>Contributor</span>
+        <strong>{{ contributor }}</strong>
+    </article>
+
+    <article class="result-stat">
+        <span>Rows detected</span>
+        <strong>{{ precheck.row_count }}</strong>
+    </article>
+</section>
+
+<section class="panel generated-files">
+    <div class="panel-header">
+        <h3>Precheck report</h3>
+    </div>
+
+    {% if precheck.errors %}
+        <h4>Errors</h4>
+        <div class="file-list">
+            {% for error in precheck.errors %}
+                <div class="file-item error-item">
+                    <code>{{ error }}</code>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if precheck.warnings %}
+        <h4>Warnings</h4>
+        <div class="file-list">
+            {% for warning in precheck.warnings %}
+                <div class="file-item warning-item">
+                    <code>{{ warning }}</code>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="result-actions">
+        {% if precheck.valid %}
+            <form method="post" action="/submission/{{ submission_id }}/create-records">
+                <button class="primary-btn" type="submit">
+                    Proceed with creating records
+                </button>
+            </form>
+        {% endif %}
+
+        <a class="secondary-btn" href="/submission/{{ submission_id }}">
+            Go to submission workspace
+        </a>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,131 @@
+.sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 1.25rem;
+    color: white;
+    background: linear-gradient(180deg, var(--sidebar-2), var(--sidebar));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.brand {
+    display: grid;
+    grid-template-columns: 3.6rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: 2.4rem;
+    min-width: 0;
+}
+
+.logo {
+    width: 3.6rem;
+    height: 3.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.brand h1 {
+    margin: 0;
+    font-size: 1.45rem;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.brand p {
+    margin: 0.28rem 0 0;
+    color: #93c5fd;
+    font-size: 0.95rem;
+}
+
+.side-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.side-nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: white;
+    text-decoration: none;
+    padding: 0.85rem 1rem;
+    border-radius: 0.85rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    transition: 0.2s ease;
+}
+
+.side-nav a.active,
+.side-nav a:hover {
+    background: linear-gradient(135deg, var(--primary), #6366f1);
+    box-shadow: 0 12px 28px rgba(79, 70, 229, 0.25);
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2rem;
+}
+
+.lcsb-footer-logo img {
+    width: min(100%, 210px);
+    height: auto;
+    object-fit: contain;
+}
+
+.unilu-socials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+}
+
+.unilu-socials a {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.06);
+    transition: 0.2s ease;
+}
+
+.unilu-socials a:hover {
+    transform: translateY(-2px);
+    background: rgba(99,102,241,0.25);
+}
+
+.unilu-socials img {
+    width: 1.15rem;
+    height: 1.15rem;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+}
+
+.sidebar-copyright {
+    margin: 0;
+    text-align: center;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: rgba(255,255,255,0.72);
+}

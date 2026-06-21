@@ -1,0 +1,220 @@
+.result-hero {
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border: 1px solid var(--border);
+    border-radius: 1.5rem;
+    background:
+        radial-gradient(circle at 15% 20%, rgba(22,163,74,0.18), transparent 32%),
+        linear-gradient(135deg, rgba(255,255,255,0.92), rgba(239,246,255,0.72));
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.10);
+}
+
+html[data-theme="dark"] .result-hero {
+    background:
+        radial-gradient(circle at 15% 20%, rgba(22,163,74,0.2), transparent 32%),
+        linear-gradient(135deg, rgba(15,23,42,0.95), rgba(30,41,59,0.78));
+}
+
+.result-hero h2 {
+    margin: 0.35rem 0 0.85rem;
+    font-size: clamp(2rem, 3vw, 3rem);
+    letter-spacing: -0.04em;
+}
+
+.result-hero p {
+    max-width: 54rem;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.result-summary-grid {
+    margin-top: 1.2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+}
+
+.result-stat {
+    padding: 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: 1.2rem;
+    background: var(--card);
+}
+
+.result-stat span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.result-stat strong {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: clamp(1.1rem, 2vw, 1.5rem);
+}
+
+.generated-files {
+    margin-top: 1.2rem;
+    padding: clamp(1.2rem, 3vw, 2rem);
+}
+
+.file-list {
+    display: grid;
+    gap: 0.7rem;
+    margin-top: 1rem;
+}
+
+.file-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+    background: rgba(255,255,255,0.55);
+    word-break: break-word;
+}
+
+html[data-theme="dark"] .file-item {
+    background: rgba(15,23,42,0.55);
+}
+
+.file-item code {
+    color: var(--text);
+}
+
+.result-actions {
+    margin-top: 1.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.status-pass {
+    color: #16a34a;
+    font-weight: 700;
+}
+
+.status-fail {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+.validation-error {
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+
+    border-left: 4px solid #dc2626;
+    border-radius: 0.5rem;
+
+    background: rgba(220, 38, 38, 0.08);
+
+    white-space: pre-wrap;
+    overflow-x: auto;
+
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+html[data-theme="dark"] .validation-error {
+    background: rgba(220, 38, 38, 0.12);
+}
+
+.validation-summary {
+    padding: 1rem;
+    margin-top: 1rem;
+    border-radius: 0.9rem;
+    background: rgba(255,255,255,0.55);
+    border: 1px solid var(--border);
+    font-size: 1rem;
+}
+
+html[data-theme="dark"] .validation-summary {
+    background: rgba(15,23,42,0.55);
+}
+
+.error-groups {
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.6rem;
+}
+
+.error-group {
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+    overflow: hidden;
+}
+
+.error-group summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    background: rgba(255,255,255,0.55);
+    gap: 1rem;
+}
+
+html[data-theme="dark"] .error-group summary {
+    background: rgba(15,23,42,0.55);
+}
+
+.error-group summary:hover {
+    background: rgba(220,38,38,0.06);
+}
+
+.error-message {
+    font-family: monospace;
+    font-size: 0.9rem;
+    color: #dc2626;
+    word-break: break-word;
+}
+
+.error-count {
+    white-space: nowrap;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.error-detail {
+    padding: 0.85rem 1rem;
+    border-top: 1px solid var(--border);
+    background: rgba(220,38,38,0.04);
+    font-size: 0.88rem;
+    color: var(--muted);
+}
+
+.error-detail code {
+    color: var(--text);
+}
+
+.precheck-errors {
+    margin-top: 1.2rem;
+    padding: 1rem 1.2rem;
+    border-radius: 0.9rem;
+    background: rgba(220,38,38,0.06);
+    border: 1px solid rgba(220,38,38,0.25);
+}
+
+.precheck-errors h4 {
+    margin: 0 0 0.5rem;
+    color: #dc2626;
+    font-size: 0.95rem;
+}
+
+.precheck-errors ul {
+    margin: 0 0 0.8rem;
+    padding-left: 1.2rem;
+}
+
+.precheck-error-item {
+    color: #dc2626;
+    font-size: 0.9rem;
+    margin-bottom: 0.3rem;
+}
+
+.precheck-warning-item {
+    color: #b45309;
+    font-size: 0.9rem;
+    margin-bottom: 0.3rem;
+}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Records Generated | MassBank-data Submission Portal{% endblock %}
+
+{% block content %}
+
+<section class="result-hero">
+    <p class="eyebrow">Submission processed</p>
+    <h2>Records generated successfully</h2>
+    <p>
+        Your CSV was processed and MassBank text records were generated locally.
+        GitHub commit and pull request creation will be added in the next workflow step.
+    </p>
+</section>
+
+<section class="result-summary-grid">
+    <article class="result-stat">
+        <span>GitHub user</span>
+        <strong>{{ github_username }}</strong>
+    </article>
+
+    <article class="result-stat">
+        <span>Contributor folder</span>
+        <strong>{{ contributor }}</strong>
+    </article>
+
+    <article class="result-stat">
+        <span>Generated records</span>
+        <strong>{{ generated_files|length }}</strong>
+    </article>
+</section>
+
+<section class="panel generated-files">
+    <div class="panel-header">
+        <h3>Generated files</h3>
+        <a href="/upload">New submission</a>
+    </div>
+
+    <div class="file-list">
+        {% for file in generated_files %}
+            <div class="file-item">
+                <code>{{ file }}</code>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="result-actions">
+        <a class="primary-btn" href="/upload">Upload another CSV</a>
+        <a class="secondary-btn" href="/">Back to dashboard</a>
+    </div>
+</section>
+
+{% endblock %}
