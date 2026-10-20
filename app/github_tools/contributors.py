@@ -5,7 +5,7 @@ MASSBANK_DATA_API = (
 )
 
 
-def fetch_massbank_contributors():
+def fetch_massbank_contributors(db=None):
 
     try:
         response = requests.get(MASSBANK_DATA_API, timeout=15)

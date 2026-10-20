@@ -9,8 +9,8 @@ from app.config import REPOS_DIR, PR_TARGET_OWNER, PR_TARGET_REPO, PR_TARGET_BAS
 
 
 
-UPSTREAM_OWNER = "MassBank"
-UPSTREAM_REPO = "MassBank-data"
+UPSTREAM_OWNER = PR_TARGET_OWNER   # fork from the same repo PRs go to
+UPSTREAM_REPO = PR_TARGET_REPO
 GITHUB_API = "https://api.github.com"
 
 

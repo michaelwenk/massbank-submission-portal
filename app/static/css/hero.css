@@ -28,7 +28,7 @@
 
     transform: translateY(-50%);
 
-    background-image: url("/static/images/spectrum-bg.jpg");
+    background-image: url("../images/spectrum-bg.jpg");
     background-repeat: no-repeat;
     background-position: center;
     background-size: contain;

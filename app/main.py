@@ -2,7 +2,6 @@ from starlette.middleware.sessions import SessionMiddleware
 import os
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
@@ -14,6 +13,7 @@ from app.routes.auth import router as auth_router
 from app.db.session import get_db
 from app.db.models import Submission
 from app.routes.submission import router as submission_router
+from app.web import BASE, templates
 
 load_dotenv()
 
@@ -39,7 +39,6 @@ app.include_router(auth_router)
 
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
-templates = Jinja2Templates(directory="app/templates")
 
 
 app.include_router(submission_router)
@@ -80,3 +79,13 @@ async def contact_page(request: Request):
         name="contact.html",
         context={}
     )
+
+
+# When ROOT_PATH is set (e.g. "/MassBank-submit"), serve the whole portal
+# under that prefix so it can live on the same domain as MassBank.
+# Run with:  uvicorn app.main:application
+if BASE:
+    application = FastAPI()
+    application.mount(BASE, app)
+else:
+    application = app

@@ -19,20 +19,20 @@
         <strong>GitHub connected:</strong>
         {{ github_user.username }}
 
-        <a class="secondary-btn" href="/auth/logout">
+        <a class="secondary-btn" href="{{ base }}/auth/logout">
             Log out
         </a>
     </section>
 {% else %}
     <section class="panel">
         <strong>GitHub login required.</strong>
-        <a class="github-login-btn" href="/auth/github/login">Login with GitHub</a>
+        <a class="github-login-btn" href="{{ base }}/auth/github/login" target="_top">Login with GitHub</a>
     </section>
 {% endif %}
 
 {% if github_user %}
 
-<form class="submission-form" method="post" action="/upload/precheck" enctype="multipart/form-data">
+<form class="submission-form" method="post" action="{{ base }}/upload/precheck" enctype="multipart/form-data">
 
     <section class="panel submission-section">
         <div class="section-heading">
@@ -234,7 +234,7 @@
             <span class="btn-label">Run Input Precheck</span>
             <span class="btn-spinner" aria-hidden="true"></span>
         </button>
-        <a class="secondary-btn" href="/documentation">View CSV Template</a>
+        <a class="secondary-btn" href="{{ base }}/documentation">View CSV Template</a>
     </div>
 
 </form>

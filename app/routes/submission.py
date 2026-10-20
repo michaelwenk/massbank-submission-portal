@@ -3,7 +3,6 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse
-from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 from pathlib import Path
 from app.config import REPOS_DIR, UPLOADS_DIR
@@ -18,7 +17,7 @@ from app.github_tools.git_manager import prepare_submission_repo,commit_and_push
 
 
 router = APIRouter()
-templates = Jinja2Templates(directory="app/templates")
+from app.web import templates, url
 
 
 def _require_github_user(request: Request) -> dict:
@@ -159,7 +158,7 @@ async def precheck_upload(
      db.commit()
 
      return RedirectResponse(
-        url=f"/submission/{submission.id}",
+        url=url(f"/submission/{submission.id}"),
         status_code=303,
     )
 
@@ -300,7 +299,7 @@ async def replace_submission_file(
     db.commit()
 
     return RedirectResponse(
-        url=f"/submission/{submission.id}",
+        url=url(f"/submission/{submission.id}"),
         status_code=303,
     )
 
@@ -439,7 +438,7 @@ async def create_records(
    
 
     return RedirectResponse(
-        url=f"/submission/{submission.id}",
+        url=url(f"/submission/{submission.id}"),
         status_code=303,
     )
 
@@ -504,6 +503,6 @@ async def create_pull_request_for_submission(
     db.commit()
 
     return RedirectResponse(
-        url=f"/submission/{submission.id}",
+        url=url(f"/submission/{submission.id}"),
         status_code=303,
     )

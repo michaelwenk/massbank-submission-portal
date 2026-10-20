@@ -6,6 +6,8 @@ from fastapi.responses import RedirectResponse
 from dotenv import load_dotenv
 load_dotenv()
 
+from app.web import POST_LOGIN_REDIRECT, url
+
 router = APIRouter()
 
 oauth = OAuth()
@@ -28,7 +30,6 @@ async def github_login(request: Request):
 
     redirect_uri = f"{app_base_url}/auth/github/callback"
 
-    print("GITHUB_CLIENT_ID:", os.getenv("GITHUB_CLIENT_ID"))
     print("REDIRECT_URI:", redirect_uri)
 
     return await oauth.github.authorize_redirect(
@@ -53,9 +54,9 @@ async def github_callback(request: Request):
         "access_token": token["access_token"],
     }
 
-    return RedirectResponse(url="/")
+    return RedirectResponse(url=POST_LOGIN_REDIRECT)
 
 @router.get("/auth/logout")
 async def github_logout(request: Request):
     request.session.clear()
-    return RedirectResponse(url="/upload", status_code=303)
+    return RedirectResponse(url=url("/upload"), status_code=303)

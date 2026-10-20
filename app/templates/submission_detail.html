@@ -95,7 +95,7 @@
     {% if submission.status in ["precheck_failed", "validation_failed", "records_created_failed"] %}
         <div class="result-actions">
             <form method="post"
-                  action="/submission/{{ submission.id }}/replace-file"
+                  action="{{ base }}/submission/{{ submission.id }}/replace-file"
                   enctype="multipart/form-data">
 
                 <label class="upload-card">
@@ -162,7 +162,7 @@
         {% if submission.status == "precheck_passed" %}
             <form class="create-records-form"
                 method="post"
-                action="/submission/{{ submission.id }}/create-records">
+                action="{{ base }}/submission/{{ submission.id }}/create-records">
                 <button class="primary-btn submit-btn" id="createRecordsBtn" type="submit">
                     <span class="btn-label">Create records</span>
                     <span class="btn-spinner" aria-hidden="true"></span>
@@ -188,14 +188,14 @@
             </button>
 
             <form method="post"
-                action="/submission/{{ submission.id }}/create-pr">
+                action="{{ base }}/submission/{{ submission.id }}/create-pr">
                 <button class="primary-btn" type="submit">
                     Create Pull Request
                 </button>
             </form>
         {% endif %}
 
-        <a class="secondary-btn" href="/">Back to dashboard</a>
+        <a class="secondary-btn" href="{{ base }}/">Back to dashboard</a>
     </div>
 </section>
 

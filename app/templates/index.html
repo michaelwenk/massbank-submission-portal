@@ -31,7 +31,7 @@
 
             {% else %}
 
-                <a class="github-login-btn" href="/auth/github/login">
+                <a class="github-login-btn" href="{{ base }}/auth/github/login" target="_top">
 
                     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <path d="M12 0.5C5.65 0.5 0.5 5.65 0.5 12
@@ -67,11 +67,11 @@
 
             {% endif %}
 
-            <a class="primary-btn" href="/upload">
+            <a class="primary-btn" href="{{ base }}/upload">
                 ⇧ Start a New Submission
             </a>
 
-            <a class="secondary-btn" href="/documentation">
+            <a class="secondary-btn" href="{{ base }}/documentation">
                 ▭ View Documentation
             </a>
 
@@ -142,7 +142,7 @@
     <div class="panel">
         <div class="panel-header">
             <h3>Latest Submissions</h3>
-            <a href="/status">View all</a>
+            <a href="{{ base }}/status">View all</a>
         </div>
 
         <div class="table-wrap">
@@ -163,7 +163,7 @@
                         <tr>
 
                             <td>
-                                <a href="/submission/{{ submission.id }}">
+                                <a href="{{ base }}/submission/{{ submission.id }}">
                                     {{ submission.id|string|truncate(8, True, "") }}
                                 </a>
                             </td>

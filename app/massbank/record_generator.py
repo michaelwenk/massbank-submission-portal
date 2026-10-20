@@ -110,7 +110,7 @@ def generate_record(row: dict, pubchem_cache: dict | None = None, submission=Non
     compound_name = get_value(row, "name")
 
     lines = [
-        lines = [f"ACCESSION: {build_accession(row, submission)}",
+        f"ACCESSION: {build_accession(row, submission)}",
         f"RECORD_TITLE: {build_record_title(row)}",
         f"DATE: {datetime.today().strftime('%Y.%m.%d')}",
         f"AUTHORS: {get_value(row, 'authors')}",
