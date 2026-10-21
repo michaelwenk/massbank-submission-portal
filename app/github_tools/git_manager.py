@@ -109,7 +109,7 @@ def ensure_local_clone(github_username: str, access_token: str, contributor: str
         _run_git(["fetch", "origin"], cwd=repo_root, env=git_env)
         _run_git(["sparse-checkout", "init", "--cone"], cwd=repo_root)
         _run_git(["sparse-checkout", "set", contributor], cwd=repo_root)
-        _run_git(["checkout", "main"], cwd=repo_root)
+        _run_git(["checkout", PR_TARGET_BASE_BRANCH], cwd=repo_root)
         return repo_root
 
     if repo_root.exists():
@@ -129,7 +129,7 @@ def ensure_local_clone(github_username: str, access_token: str, contributor: str
 
     _run_git(["sparse-checkout", "init", "--cone"], cwd=repo_root)
     _run_git(["sparse-checkout", "set", contributor], cwd=repo_root)
-    _run_git(["checkout", "main"], cwd=repo_root)
+    _run_git(["checkout", PR_TARGET_BASE_BRANCH], cwd=repo_root)
 
     return repo_root
 
@@ -137,8 +137,8 @@ def ensure_local_clone(github_username: str, access_token: str, contributor: str
 def create_submission_branch(repo_root: Path, submission_id) -> str:
     branch_name = f"submission/{submission_id}"
 
-    _run_git(["checkout", "main"], cwd=repo_root)
-    _run_git(["pull", "origin", "main"], cwd=repo_root)
+    _run_git(["checkout", PR_TARGET_BASE_BRANCH], cwd=repo_root)
+    _run_git(["pull", "origin", PR_TARGET_BASE_BRANCH], cwd=repo_root)
     _run_git(["checkout", "-B", branch_name], cwd=repo_root)
 
     return branch_name
@@ -184,6 +184,17 @@ def commit_and_push_submission(
     if not status.stdout.strip():
         raise RuntimeError("No generated record changes found to commit.")
 
+    # Servers have no git identity configured, so set it per commit:
+    # author = the contributor (GitHub credits their noreply address),
+    # committer = the portal.
+    github_username = repo_root.parent.name   # REPOS_DIR/<username>/<repo>
+    commit_env = os.environ.copy()
+    commit_env.update({
+        "GIT_AUTHOR_NAME": github_username,
+        "GIT_AUTHOR_EMAIL": f"{github_username}@users.noreply.github.com",
+        "GIT_COMMITTER_NAME": "MassBank Submission Portal",
+        "GIT_COMMITTER_EMAIL": "noreply@massbank.eu",
+    })
     _run_git(
         [
             "commit",
@@ -191,6 +202,7 @@ def commit_and_push_submission(
             f"Add MassBank records for submission {submission_id}",
         ],
         cwd=repo_root,
+        env=commit_env,
     )
 
     _run_git(["push", "-u", "origin", branch_name, "--force-with-lease"], cwd=repo_root, env=git_env)
