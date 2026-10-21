@@ -150,3 +150,20 @@ class ContributorCache(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class PortalSession(Base):
+    """Server-side login session.
+
+    The browser cookie only holds a random session ID. Here we keep a SHA-256
+    hash of that ID (so a database copy can't be used to hijack sessions) and
+    the user's GitHub token, encrypted with TOKEN_ENCRYPTION_KEY.
+    """
+
+    __tablename__ = "portal_sessions"
+
+    id_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    github_username: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    encrypted_token: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)

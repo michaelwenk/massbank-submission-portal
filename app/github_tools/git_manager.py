@@ -1,5 +1,7 @@
 from pathlib import Path
+import os
 import subprocess
+import tempfile
 import time
 import requests
 
@@ -38,14 +40,28 @@ def _run_git(args: list[str], cwd: Path | None = None, env: dict | None = None):
 
     return result
 
+# Git asks this helper for credentials. The helper itself contains NO secret:
+# it prints the token from the environment of the git process that called it.
+# Each git command gets its own environment, so concurrent pushes by different
+# users can never use each other's token, and no token is ever written to disk.
+# It lives in a private folder (only this process can read it), created once.
+_ASKPASS = Path(tempfile.mkdtemp(prefix="portal-askpass-")) / "askpass.sh"
+_ASKPASS.write_text(
+    '#!/bin/sh\n'
+    'case "$1" in\n'
+    '  Username*) echo "x-access-token" ;;\n'
+    '  *) echo "$PORTAL_GIT_TOKEN" ;;\n'
+    'esac\n',
+    encoding="utf-8",
+)
+_ASKPASS.chmod(0o700)
+
+
 def _git_env_with_token(access_token: str) -> dict:
-    import os
-    askpass_script = Path("/tmp/_git_askpass.sh")
-    askpass_script.write_text(f"#!/bin/sh\necho '{access_token}'\n", encoding="utf-8")
-    askpass_script.chmod(0o700)
     env = os.environ.copy()
-    env["GIT_ASKPASS"] = str(askpass_script)
-    env["GIT_USERNAME"] = "x-access-token"
+    env["GIT_ASKPASS"] = str(_ASKPASS)
+    env["PORTAL_GIT_TOKEN"] = access_token
+    env["GIT_TERMINAL_PROMPT"] = "0"   # never hang waiting for a typed password
     return env
 
 

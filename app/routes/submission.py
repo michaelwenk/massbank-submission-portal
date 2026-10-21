@@ -18,6 +18,7 @@ from app.github_tools.git_manager import prepare_submission_repo,commit_and_push
 
 router = APIRouter()
 from app.web import templates, url
+from app.auth_store import get_access_token
 
 
 def _require_github_user(request: Request) -> dict:
@@ -323,7 +324,13 @@ async def create_records(
             detail="Please login with GitHub before creating records.",
         )
 
-    access_token = github_user["access_token"]
+    access_token = get_access_token(db, request)
+
+    if not access_token:
+        raise HTTPException(
+            status_code=401,
+            detail="Your login has expired. Please login with GitHub again.",
+        )
 
     uploaded_file = (
         db.query(UploadedFile)
@@ -467,7 +474,13 @@ async def create_pull_request_for_submission(
             detail="Please login with GitHub before creating a pull request.",
         )
 
-    access_token = github_user["access_token"]
+    access_token = get_access_token(db, request)
+
+    if not access_token:
+        raise HTTPException(
+            status_code=401,
+            detail="Your login has expired. Please login with GitHub again.",
+        )
 
     repo_root, branch_name = prepare_submission_repo(
         github_username=submission.github_username,
