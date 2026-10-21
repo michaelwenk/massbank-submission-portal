@@ -5,22 +5,12 @@ import os
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+# Same TOOLS_DIR setting as validator.py (defaults to runtime/tools).
+TOOLS_DIR = Path(os.getenv("TOOLS_DIR", PROJECT_ROOT / "runtime" / "tools"))
 
-VALIDATOR_JAR = (
-    PROJECT_ROOT
-    / "runtime"
-    / "tools"
-    / "MassBank-cli-tools"
-    / "lib"
-    / "Validator.jar"
-)
+VALIDATOR_JAR = TOOLS_DIR / "MassBank-cli-tools" / "lib" / "Validator.jar"
 
-SPLASH_HELPER_DIR = (
-    PROJECT_ROOT
-    / "runtime"
-    / "tools"
-    / "splash-helper"
-)
+SPLASH_HELPER_DIR = TOOLS_DIR / "splash-helper"
 
 
 def generate_splash(peaks: list[dict]) -> str:

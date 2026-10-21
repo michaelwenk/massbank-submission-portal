@@ -1,9 +1,13 @@
 from pathlib import Path
+import os
 import subprocess
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-VALIDATOR_ROOT = PROJECT_ROOT / "runtime" / "tools" / "MassBank-cli-tools"
+# Folder with MassBank-cli-tools/ and splash-helper/. In the Docker image the
+# tools are baked in and TOOLS_DIR points there; locally it defaults to runtime/tools.
+TOOLS_DIR = Path(os.getenv("TOOLS_DIR", PROJECT_ROOT / "runtime" / "tools"))
+VALIDATOR_ROOT = TOOLS_DIR / "MassBank-cli-tools"
 
 
 def find_validator_jar() -> Path:
