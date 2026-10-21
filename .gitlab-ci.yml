@@ -1,0 +1,62 @@
+# Build, test and publish the portal image to this project's container registry.
+#   every push        -> :<commit-sha>  and  :<branch-name>
+#   default branch    -> also :latest
+#   git tag (v1.0.0)  -> also :v1.0.0
+# An image is only published under a branch/tag name after the tests pass.
+
+stages: [build, test, publish]
+
+variables:
+  DOCKER_TLS_CERTDIR: "/certs"
+  IMAGE: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+
+default:
+  image: docker:27
+  services:
+    - docker:27-dind
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+
+build:
+  stage: build
+  script:
+    - docker build --pull -t "$IMAGE" .
+    - docker push "$IMAGE"
+
+test:
+  stage: test
+  script:
+    - docker pull "$IMAGE"
+    - |
+      echo "--- Java must be 21"
+      docker run --rm "$IMAGE" java -version 2>&1 | tee /tmp/java.txt
+      grep -q 'version "21' /tmp/java.txt
+    - |
+      echo "--- Portal must find the validator baked into the image"
+      jar=$(docker run --rm "$IMAGE" python -c "from app.massbank.validator import find_validator_jar; print(find_validator_jar())")
+      echo "$jar"
+      test "$jar" = "/opt/massbank-tools/MassBank-cli-tools/lib/Validator.jar"
+    - |
+      echo "--- SPLASH must match the known value for the test peaks"
+      splash=$(docker run --rm "$IMAGE" python -c "from app.massbank.splash_generator import generate_splash; print(generate_splash([{'mz':100.0,'intensity':200},{'mz':150.0,'intensity':500},{'mz':200.0,'intensity':1000}]))")
+      echo "$splash"
+      test "$splash" = "splash10-0udi-0690000000-1ac11d9a2d4a101cbb7b"
+
+publish:
+  stage: publish
+  script:
+    - docker pull "$IMAGE"
+    - |
+      if [ -n "$CI_COMMIT_TAG" ]; then
+        TAGS="$CI_COMMIT_TAG"
+      else
+        TAGS="$CI_COMMIT_REF_SLUG"
+      fi
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
+        TAGS="$TAGS latest"
+      fi
+      for t in $TAGS; do
+        echo "--- publishing $CI_REGISTRY_IMAGE:$t"
+        docker tag "$IMAGE" "$CI_REGISTRY_IMAGE:$t"
+        docker push "$CI_REGISTRY_IMAGE:$t"
+      done
