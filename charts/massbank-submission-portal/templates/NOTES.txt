@@ -1,0 +1,9 @@
+The MassBank submission portal is served at:
+  https://{{ .Values.host }}/{{ .Values.pathPrefix }}-submit/
+
+Secrets this release expects (create them before installing):
+  {{ .Values.existingSecret }}: github-client-id, github-client-secret, session-secret, token-encryption-key
+{{- if .Values.database.dedicatedUser }}
+  {{ .Values.database.portalPasswordSecret }}: password   (the portal's own database account)
+{{- end }}
+  postgres-pw: password   (MassBank's shared database account, already used by MassBank)

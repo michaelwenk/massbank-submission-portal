@@ -1,0 +1,20 @@
+{{- include "massbank-submission-portal.checkIdentifiers" . }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "massbank-submission-portal.fullname" . }}-env-configmap
+  labels:
+    {{- include "massbank-submission-portal.labels" . | nindent 4 }}
+data:
+  ROOT_PATH: "/{{ .Values.pathPrefix }}-submit"
+  APP_BASE_URL: "https://{{ .Values.host }}/{{ .Values.pathPrefix }}-submit"
+  POST_LOGIN_REDIRECT: "/{{ .Values.pathPrefix }}/submit"
+  HTTPS_ONLY: "true"
+  RUNTIME_DIR: "/app/runtime"
+  PR_TARGET_OWNER: "{{ .Values.github.prTargetOwner }}"
+  PR_TARGET_REPO: "{{ .Values.github.prTargetRepo }}"
+  PR_TARGET_BASE_BRANCH: "{{ .Values.github.prTargetBaseBranch }}"
+  DB_HOST: "{{ include "massbank-submission-portal.dbHost" . }}"
+  DB_PORT: "5432"
+  DB_NAME: "{{ .Values.database.name }}"
+  DB_USER: "{{ include "massbank-submission-portal.dbUser" . }}"

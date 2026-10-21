@@ -9,10 +9,9 @@ from sqlalchemy.orm import sessionmaker, DeclarativeBase
 load_dotenv()
 
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+from app.db.url import database_url
 
-if not DATABASE_URL:
-    raise RuntimeError("DATABASE_URL not found in .env")
+DATABASE_URL = database_url()
 
 
 engine = create_engine(

@@ -1,0 +1,158 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "massbank-submission-portal.fullname" . }}
+  labels:
+    {{- include "massbank-submission-portal.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  # the runtime volume can only be mounted by one pod at a time
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "massbank-submission-portal.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        # restart the portal when its settings or setup script change
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        checksum/db-setup: {{ include (print $.Template.BasePath "/db-setup-configmap.yaml") . | sha256sum }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "massbank-submission-portal.labels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "massbank-submission-portal.serviceAccountName" . }}
+      automountServiceAccountToken: {{ .Values.serviceAccount.automount }}
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        - name: {{ .Chart.Name }}-wait-for-postgres
+          image: postgres:17-alpine
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready -U {{ .Values.username }} -h {{ include "massbank-submission-portal.dbHost" . }} -p 5432; do
+                echo "waiting for postgres at {{ include "massbank-submission-portal.dbHost" . }}:5432..."
+                sleep 2
+              done
+        - name: {{ .Chart.Name }}-db-setup
+          image: postgres:17-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "/db-setup/db-setup.sh"]
+          env:
+            - name: DB_HOST
+              value: {{ include "massbank-submission-portal.dbHost" . | quote }}
+            - name: DB_NAME
+              value: {{ .Values.database.name | quote }}
+            - name: ADMIN_USER
+              value: {{ .Values.username | quote }}
+            - name: ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-pw
+                  key: password
+            - name: DEDICATED
+              value: {{ .Values.database.dedicatedUser | quote }}
+            {{- if .Values.database.dedicatedUser }}
+            - name: PORTAL_USER
+              value: {{ .Values.database.portalUsername | quote }}
+            - name: PORTAL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.database.portalPasswordSecret }}
+                  key: password
+            {{- end }}
+          volumeMounts:
+            - name: db-setup
+              mountPath: /db-setup
+              readOnly: true
+      containers:
+        - name: {{ .Chart.Name }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "massbank-submission-portal.fullname" . }}-env-configmap
+          env:
+            # with dedicatedUser=true this is the portal account's password only
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "massbank-submission-portal.dbPasswordSecret" . }}
+                  key: password
+            - name: GITHUB_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret }}
+                  key: github-client-id
+            - name: GITHUB_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret }}
+                  key: github-client-secret
+            - name: SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret }}
+                  key: session-secret
+            - name: TOKEN_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret }}
+                  key: token-encryption-key
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.port }}
+              protocol: TCP
+          {{- with .Values.livenessProbe }}
+          livenessProbe:
+            {{- tpl (toYaml .) $ | nindent 12 }}
+          {{- end }}
+          {{- with .Values.readinessProbe }}
+          readinessProbe:
+            {{- tpl (toYaml .) $ | nindent 12 }}
+          {{- end }}
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: runtime
+              mountPath: /app/runtime
+      volumes:
+        - name: runtime
+          persistentVolumeClaim:
+            claimName: {{ include "massbank-submission-portal.fullname" . }}-runtime-pvc
+        - name: db-setup
+          configMap:
+            name: {{ include "massbank-submission-portal.fullname" . }}-db-setup
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
