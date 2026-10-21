@@ -195,6 +195,13 @@
             </form>
         {% endif %}
 
+        {% if generated_records %}
+            <a class="secondary-btn"
+               href="{{ base }}/submission/{{ submission.id }}/download-records">
+                Download records (ZIP)
+            </a>
+        {% endif %}
+
         <a class="secondary-btn" href="{{ base }}/">Back to dashboard</a>
     </div>
 </section>
