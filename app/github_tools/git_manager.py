@@ -207,6 +207,26 @@ def commit_and_push_submission(
 
     _run_git(["push", "-u", "origin", branch_name, "--force-with-lease"], cwd=repo_root, env=git_env)
 
+def contributor_exists(access_token: str, contributor: str) -> bool | None:
+    """Does <contributor>/ already exist in the PR's target repository and branch?
+    True / False, or None if GitHub couldn't tell us."""
+    url = f"{GITHUB_API}/repos/{PR_TARGET_OWNER}/{PR_TARGET_REPO}/contents/{contributor}"
+    try:
+        response = requests.get(
+            url,
+            headers=_headers(access_token),
+            params={"ref": PR_TARGET_BASE_BRANCH},
+            timeout=15,
+        )
+    except requests.RequestException:
+        return None
+    if response.status_code == 200:
+        return isinstance(response.json(), list)   # a folder lists its contents
+    if response.status_code == 404:
+        return False
+    return None
+
+
 def create_pull_request(
     github_username: str,
     access_token: str,
@@ -216,8 +236,14 @@ def create_pull_request(
 ) -> dict:
     url = f"{GITHUB_API}/repos/{PR_TARGET_OWNER}/{PR_TARGET_REPO}/pulls"
 
+    exists = contributor_exists(access_token, contributor)
+    is_new = exists is False
+    title = f"Add MassBank records for {contributor}"
+    if is_new:
+        title = f"[NEW CONTRIBUTOR] {title}"
+
     payload = {
-        "title": f"Add MassBank records for {contributor}",
+        "title": title,
         "head": f"{github_username}:{branch_name}",
         "base": PR_TARGET_BASE_BRANCH,
         "body": (
@@ -226,6 +252,21 @@ def create_pull_request(
             f"Contributor: {contributor}"
         ),
     }
+
+    if is_new:
+        payload["body"] += (
+            "\n\n### New contributor\n\n"
+            f"`{contributor}` is not yet a contributor in "
+            f"{PR_TARGET_OWNER}/{PR_TARGET_REPO} ({PR_TARGET_BASE_BRANCH}). "
+            "This pull request creates it.\n\n"
+            "Please confirm before merging:\n"
+            f"- the contributor name `{contributor}`\n"
+            "- the accession prefix used in these records (see the file names)"
+        )
+    elif exists is None:
+        payload["body"] += (
+            "\n\nNote: the portal could not check whether this contributor already exists."
+        )
 
     response = requests.post(
         url,
@@ -239,4 +280,19 @@ def create_pull_request(
             f"Could not create pull request: {response.status_code}\n{response.text}"
         )
 
-    return response.json()
+    pr = response.json()
+
+    # Best effort: needs label rights on the target repository, which most
+    # contributors don't have. Never blocks the pull request.
+    if is_new:
+        try:
+            requests.post(
+                f"{GITHUB_API}/repos/{PR_TARGET_OWNER}/{PR_TARGET_REPO}/issues/{pr['number']}/labels",
+                headers=_headers(access_token),
+                json={"labels": ["new contributor"]},
+                timeout=15,
+            )
+        except requests.RequestException:
+            pass
+
+    return pr

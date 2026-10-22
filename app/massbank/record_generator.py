@@ -1,5 +1,6 @@
 from pathlib import Path
 import csv
+import re
 from datetime import datetime
 
 from app.massbank.pubchem_client import get_pubchem_data_by_inchikey
@@ -25,6 +26,19 @@ def add_optional_line(lines: list[str], label: str, value: str):
     if value:
         lines.append(f"{label}: {value}")
 
+# MSBNK-<contributor>-<id>: letters, digits, "_", "-", "." only, so an
+# accession from the CSV can never act as a path (no "/", "\\", "..").
+_ACCESSION_RE = re.compile(r"^MSBNK-[A-Za-z0-9_.-]+$")
+
+
+def _check_accession(accession: str) -> str:
+    if not _ACCESSION_RE.match(accession) or ".." in accession:
+        raise ValueError(
+            f"Invalid accession '{accession}': only letters, digits, '_', '-' and '.' are allowed."
+        )
+    return accession
+
+
 def build_accession(row: dict, submission=None) -> str:
     """
     Returns a MassBank-standard accession: MSBNK-<CONTRIBUTOR>-<ID>
@@ -35,7 +49,7 @@ def build_accession(row: dict, submission=None) -> str:
     raw_accession = get_value(row, "accession").strip()
 
     if raw_accession.upper().startswith("MSBNK-"):
-        return raw_accession
+        return _check_accession(raw_accession)
 
     contributor = (submission.contributor if submission else "").strip().upper()
 
@@ -44,7 +58,7 @@ def build_accession(row: dict, submission=None) -> str:
             f"Cannot build accession for '{raw_accession}': no contributor set."
         )
 
-    return f"MSBNK-{contributor}-{raw_accession}"
+    return _check_accession(f"MSBNK-{contributor}-{raw_accession}")
 
 
 def parse_peaks(row: dict) -> list[dict]:
@@ -200,6 +214,9 @@ def generate_records_from_csv(csv_path: str, output_dir: str | Path, submission=
         record_text = generate_record(row, pubchem_cache, submission=submission)
 
         output_file = output_dir / f"{accession}.txt"
+        # second safeguard: every record lands directly in the contributor's folder
+        if output_file.resolve().parent != output_dir.resolve():
+            raise ValueError(f"Invalid accession '{accession}': record would be written outside {output_dir.name}/")
         output_file.write_text(record_text, encoding="utf-8")
 
         generated_files.append(output_file)
