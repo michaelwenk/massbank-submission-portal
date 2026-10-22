@@ -13,6 +13,10 @@ pathPrefix: "MassBank"
 # the "postgres-pw" secret, key "password" - same as the other MassBank charts
 username: &username "massbank"
 database:
+  # postgres service; empty = {{ .Release.Name }}-postgres (right when installed
+  # inside the MassBank umbrella chart). As a separate release next to MassBank,
+  # set it to "<massbank release>-postgres", e.g. "massbank-postgres".
+  host: ""
   name: "submissions"
   # true  (recommended): the portal uses its own account, which owns only the
   #       "submissions" database. A setup step creates it if missing, using the

@@ -65,7 +65,7 @@ Create the name of the service account to use
 Database host, account and password secret used by the portal itself.
 */}}
 {{- define "massbank-submission-portal.dbHost" -}}
-{{ .Release.Name }}-postgres
+{{- default (printf "%s-postgres" .Release.Name) .Values.database.host }}
 {{- end }}
 
 {{- define "massbank-submission-portal.dbUser" -}}
