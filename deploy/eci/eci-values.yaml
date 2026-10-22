@@ -1,0 +1,41 @@
+# MassBank on the LCSB test VM (k3s). Based on MassBank-charts' msbi-values.yaml;
+# only what differs from the chart defaults is set here.
+# Differences from production-style installs:
+#   - ingress class "traefik": ingress-nginx is retired (no security updates since 03/2026)
+#   - frontend image with the Submit page (until it is in the official image)
+host: &commonHost eci-smise-test01-srv.lcsb.uni.lu
+pathPrefix: &commonPathPrefix MassBank
+
+massbank-api:
+  host: *commonHost
+  pathPrefix: *commonPathPrefix
+  ingress:
+    className: traefik
+
+massbank-export-api:
+  host: *commonHost
+  pathPrefix: *commonPathPrefix
+  ingress:
+    className: traefik
+
+massbank-similarity-api:
+  host: *commonHost
+  pathPrefix: *commonPathPrefix
+  ingress:
+    className: traefik
+
+massbank-frontend:
+  host: *commonHost
+  pathPrefix: *commonPathPrefix
+  ingress:
+    className: traefik
+  # v2025.12.1 + Submit page, built on the VM and imported into k3s
+  image:
+    repository: massbank-frontend-submit
+    tag: local
+    pullPolicy: Never
+  # test instance: keep search engines out (replaces IPB's site-verification tag)
+  HTML_HEAD_FILE_CONTENT: |
+    <meta name="robots" content="noindex, nofollow">
+  DISTRIBUTOR_TEXT: "Test instance at the Luxembourg Centre for Systems Biomedicine (LCSB), University of Luxembourg."
+  DISTRIBUTOR_URL: "https://www.uni.lu/lcsb-en/"

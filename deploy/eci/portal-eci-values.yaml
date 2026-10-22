@@ -1,0 +1,25 @@
+# Submission portal on the LCSB test VM, installed as its own release
+# next to the "massbank" release, in the same namespace.
+host: eci-smise-test01-srv.lcsb.uni.lu
+pathPrefix: MassBank
+
+database:
+  # MassBank's postgres (release "massbank")
+  host: massbank-postgres
+
+github:
+  # TEST: pull requests go to your fork, never to MassBank/MassBank-data
+  prTargetOwner: anjuraj15
+  prTargetRepo: MassBank-data
+  prTargetBaseBranch: main
+
+image:
+  # built, tested and published by the portal's GitLab CI
+  tag: vm-integration
+  # pick up new CI builds of the branch tag on restart
+  pullPolicy: Always
+
+ingress:
+  className: traefik
+  # nginx-specific settings don't apply to Traefik
+  annotations: null
