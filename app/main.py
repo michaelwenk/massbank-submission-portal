@@ -47,12 +47,17 @@ async def home_page(
     request: Request,
     db: Session = Depends(get_db)
 ):
-    latest_submissions = (
-        db.query(Submission)
-        .order_by(desc(Submission.updated_at))
-        .limit(5)
-        .all()
-    )
+    # only the logged-in user's own submissions; nothing for visitors
+    github_user = request.session.get("github_user")
+    latest_submissions = []
+    if github_user:
+        latest_submissions = (
+            db.query(Submission)
+            .filter(Submission.github_username == github_user["username"])
+            .order_by(desc(Submission.updated_at))
+            .limit(5)
+            .all()
+        )
 
     return templates.TemplateResponse(
         request=request,

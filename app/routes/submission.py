@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 import io
+import re
 import subprocess
 import zipfile
 from sqlalchemy.orm import Session
@@ -39,6 +40,32 @@ def _require_submission(db: Session, submission_id: UUID) -> Submission:
 def _require_owner(submission: Submission, github_username: str) -> None:
     if submission.github_username != github_username:
         raise HTTPException(status_code=403, detail="You do not have permission to access this submission.")
+
+
+def _require_owned_submission(request: Request, db: Session, submission_id: UUID) -> Submission:
+    """Logged in, the submission exists, and it belongs to this user."""
+    github_user = _require_github_user(request)
+    submission = _require_submission(db, submission_id)
+    _require_owner(submission, github_user["username"])
+    return submission
+
+
+# MassBank-data folder names: letters, digits, "_", "-", "."
+_CONTRIBUTOR_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$")
+
+
+def _safe_upload_path(upload_dir: Path, filename: str | None) -> Path:
+    """Where to store an uploaded file: always directly inside upload_dir.
+    The browser's file name is reduced to a plain base name, so names like
+    "../../app/main.py" or "/etc/x" can't write anywhere else."""
+    name = Path((filename or "").replace("\\", "/")).name
+    name = re.sub(r"[^A-Za-z0-9._-]", "_", name).lstrip(".")
+    if not name:
+        raise HTTPException(status_code=400, detail="Invalid file name.")
+    path = (upload_dir / name).resolve()
+    if path.parent != upload_dir.resolve():
+        raise HTTPException(status_code=400, detail="Invalid file name.")
+    return path
 
 
 @router.get("/upload", response_class=HTMLResponse)
@@ -86,6 +113,9 @@ async def precheck_upload(
      
      github_username = github_user["username"]
 
+     if not _CONTRIBUTOR_RE.match(contributor) or ".." in contributor:
+         raise HTTPException(status_code=400, detail="Invalid contributor name.")
+
 
      submission = Submission(
         github_username=github_username,
@@ -114,7 +144,7 @@ async def precheck_upload(
      upload_dir = UPLOADS_DIR / str(submission.id)
      upload_dir.mkdir(parents=True, exist_ok=True)
 
-     csv_path = upload_dir / csv_file.filename
+     csv_path = _safe_upload_path(upload_dir, csv_file.filename)
 
      with open(csv_path, "wb") as buffer:
         shutil.copyfileobj(csv_file.file, buffer)
@@ -129,7 +159,7 @@ async def precheck_upload(
     )
 
      if msp_file and msp_file.filename:
-        msp_path = upload_dir / msp_file.filename
+        msp_path = _safe_upload_path(upload_dir, msp_file.filename)
 
         with open(msp_path, "wb") as buffer:
             shutil.copyfileobj(msp_file.file, buffer)
@@ -173,6 +203,8 @@ async def submission_detail(
     submission_id: UUID,
     db: Session = Depends(get_db),
 ):
+    _require_owned_submission(request, db, submission_id)
+
     submission = db.get(Submission, submission_id)
 
     if not submission:
@@ -290,6 +322,8 @@ async def replace_submission_file(
     msp_file: UploadFile | None = File(None),
     db: Session = Depends(get_db),
 ):
+    _require_owned_submission(request, db, submission_id)
+
     submission = db.get(Submission, submission_id)
 
     if not submission:
@@ -298,7 +332,7 @@ async def replace_submission_file(
     upload_dir = UPLOADS_DIR / str(submission.id)
     upload_dir.mkdir(parents=True, exist_ok=True)
 
-    csv_path = upload_dir / csv_file.filename
+    csv_path = _safe_upload_path(upload_dir, csv_file.filename)
 
     with open(csv_path, "wb") as buffer:
         shutil.copyfileobj(csv_file.file, buffer)
@@ -324,7 +358,7 @@ async def replace_submission_file(
         )
 
     if msp_file and msp_file.filename:
-        msp_path = upload_dir / msp_file.filename
+        msp_path = _safe_upload_path(upload_dir, msp_file.filename)
 
         with open(msp_path, "wb") as buffer:
             shutil.copyfileobj(msp_file.file, buffer)
@@ -395,6 +429,8 @@ async def create_records(
     submission_id: UUID,
     db: Session = Depends(get_db),
 ):
+    _require_owned_submission(request, db, submission_id)
+
     submission = db.get(Submission, submission_id)
 
     if not submission:
@@ -539,6 +575,8 @@ async def create_pull_request_for_submission(
     submission_id: UUID,
     db: Session = Depends(get_db),
 ):
+    _require_owned_submission(request, db, submission_id)
+
     submission = db.get(Submission, submission_id)
 
     if not submission:
