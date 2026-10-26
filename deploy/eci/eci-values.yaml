@@ -39,3 +39,16 @@ massbank-frontend:
     <meta name="robots" content="noindex, nofollow">
   DISTRIBUTOR_TEXT: "Test instance at the Luxembourg Centre for Systems Biomedicine (LCSB), University of Luxembourg."
   DISTRIBUTOR_URL: "https://www.uni.lu/lcsb-en/"
+  # mount the html-head config as its own folder instead of a single file
+  # (subPath): same path for the app, and no extra host mount that the
+  # VM's disk monitoring (check_disk) trips over
+  volumeMounts:
+    - name: html-head
+      mountPath: /html-insert
+      readOnly: true
+
+massbank-data:
+  persistence:
+    # the class Kubernetes assigned to the data volume at install (k3s default);
+    # stated explicitly so upgrades don't try to change it (not allowed)
+    storageClass: local-path
