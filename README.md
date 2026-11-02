@@ -244,8 +244,7 @@ A few things that were changed or added during the test setup:
 
 If this runs in production, these are the things worth backing up: the `submissions`
 database, the uploaded files on the portal's volume (`/app/runtime/uploads`) and the two
-secrets. The git checkouts on the volume don't matter, they're on GitHub anyway, and the
-MassBank database can be rebuilt from a MassBank-data release.
+secrets. 
 
 ## Things we ran into on k3s
 
