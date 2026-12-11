@@ -2,17 +2,21 @@ from pathlib import Path
 import csv
 import re
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from app.massbank.pubchem_client import get_pubchem_data_by_inchikey
 from app.massbank.splash_generator import generate_splash
+from app.massbank.structure import complete_structure
 
+if TYPE_CHECKING:
+    from app.db.models import Submission
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 
 def clean_row(row: dict) -> dict:
     return {
-        str(key).strip().lower(): str(value).strip()
+        str(key).strip().lower(): str(value).strip() if value is not None else ""
         for key, value in row.items()
         if key is not None
     }
@@ -20,6 +24,12 @@ def clean_row(row: dict) -> dict:
 
 def get_value(row: dict, key: str, default: str = "") -> str:
     return row.get(key.lower(), default).strip()
+
+
+def submission_value(row: dict, submission: "Submission | None", attribute: str, csv_key: str) -> str:
+    value = getattr(submission, attribute, None) if submission is not None else None
+    value = value.strip() if value else ""
+    return " ".join((value or get_value(row, csv_key)).splitlines()).strip()
 
 
 def add_optional_line(lines: list[str], label: str, value: str):
@@ -95,17 +105,22 @@ def parse_peaks(row: dict) -> list[dict]:
 
 
 def build_record_title(row: dict) -> str:
-    return (
-        f"{get_value(row, 'name')}; "
-        f"{get_value(row, 'instrument_type')}; "
-        f"{get_value(row, 'ms_type')}; "
-        f"CE: {get_value(row, 'ms_collision_energy')}; "
-        f"{get_value(row, 'precursor_type_adduct')}"
-    )
+    parts = [
+        get_value(row, "name"),
+        get_value(row, "instrument_type"),
+        get_value(row, "ms_type"),
+    ]
+    collision_energy = get_value(row, "ms_collision_energy")
+    if collision_energy:
+        parts.append(f"CE: {collision_energy}")
+    adduct = get_value(row, "precursor_type_adduct")
+    if adduct:
+        parts.append(adduct)
+    return "; ".join(parts)
 
 
-def generate_record(row: dict, pubchem_cache: dict | None = None, submission=None,) -> str:
-    row = clean_row(row)
+def generate_record(row: dict, pubchem_cache: dict | None = None, submission: "Submission | None" = None) -> str:
+    row = complete_structure(clean_row(row))
 
     inchikey = get_value(row, "inchikey")
     pubchem = (pubchem_cache or {}).get(inchikey, {
@@ -114,8 +129,8 @@ def generate_record(row: dict, pubchem_cache: dict | None = None, submission=Non
         "synonyms": [],
     })
 
-    formula = pubchem.get("formula", "")
-    exact_mass = pubchem.get("exact_mass", "")
+    formula = pubchem.get("formula") or row["formula"]
+    exact_mass = pubchem.get("exact_mass") or row["exact_mass"]
     synonyms = pubchem.get("synonyms", [])
 
     peaks = parse_peaks(row)
@@ -127,13 +142,13 @@ def generate_record(row: dict, pubchem_cache: dict | None = None, submission=Non
         f"ACCESSION: {build_accession(row, submission)}",
         f"RECORD_TITLE: {build_record_title(row)}",
         f"DATE: {datetime.today().strftime('%Y.%m.%d')}",
-        f"AUTHORS: {get_value(row, 'authors')}",
-        f"LICENSE: {get_value(row, 'license')}",
+        f"AUTHORS: {submission_value(row, submission, 'authors', 'authors')}",
+        f"LICENSE: {submission_value(row, submission, 'license', 'license')}",
     ]
 
-    add_optional_line(lines, "COPYRIGHT", get_value(row, "copyright"))
-    add_optional_line(lines, "PUBLICATION", get_value(row, "publication"))
-    add_optional_line(lines, "PROJECT", get_value(row, "project"))
+    add_optional_line(lines, "COPYRIGHT", submission_value(row, submission, "copyright", "copyright"))
+    add_optional_line(lines, "PUBLICATION", submission_value(row, submission, "publication", "publication"))
+    add_optional_line(lines, "PROJECT", submission_value(row, submission, "project", "project"))
 
     lines.append(f"CH$NAME: {compound_name}")
 
@@ -148,27 +163,36 @@ def generate_record(row: dict, pubchem_cache: dict | None = None, submission=Non
         f"CH$SMILES: {get_value(row, 'smiles')}",
         f"CH$IUPAC: {get_value(row, 'inchi')}",
         f"CH$LINK: INCHIKEY {get_value(row, 'inchikey')}",
-        f"AC$INSTRUMENT: {submission.instrument_name or get_value(row, 'instrument')}",
-        f"AC$INSTRUMENT_TYPE: {submission.instrument_type or get_value(row, 'instrument_type')}",
+        f"AC$INSTRUMENT: {get_value(row, 'instrument')}",
+        f"AC$INSTRUMENT_TYPE: {get_value(row, 'instrument_type')}",
         f"AC$MASS_SPECTROMETRY: MS_TYPE {get_value(row, 'ms_type')}",
         f"AC$MASS_SPECTROMETRY: ION_MODE {get_value(row, 'ms_ion_mode')}",
-        f"AC$MASS_SPECTROMETRY: IONIZATION {submission.ionization_method or get_value(row, 'ms_ionization')}",
-        f"AC$MASS_SPECTROMETRY: FRAGMENTATION_MODE {submission.fragmentation_mode or get_value(row, 'ms_fragmentation_mode')}",
-        f"AC$MASS_SPECTROMETRY: COLLISION_ENERGY {get_value(row, 'ms_collision_energy')}",
     ])
 
-    add_optional_line(lines, "AC$CHROMATOGRAPHY", f"COLUMN_NAME {submission.column_name or get_value(row, 'chromatography_column_name')}"
-    )
-    add_optional_line(lines, "AC$CHROMATOGRAPHY", f"FLOW_GRADIENT {submission.flow_gradient or get_value(row, 'flow_gradient')}")
-    add_optional_line(lines, "AC$CHROMATOGRAPHY", f"FLOW_RATE {submission.flow_rate or get_value(row, 'flow_rate')}")
-    add_optional_line(lines, "AC$CHROMATOGRAPHY", f"SOLVENT A {submission.solvent_a or get_value(row, 'solvent_a')}")
-    add_optional_line(lines, "AC$CHROMATOGRAPHY", f"SOLVENT B {submission.solvent_b or get_value(row, 'solvent_b')}")
+    for label, csv_key in (
+        ("COLLISION_ENERGY", "ms_collision_energy"),
+        ("FRAGMENTATION_MODE", "ms_fragmentation_mode"),
+        ("IONIZATION", "ms_ionization"),
+    ):
+        value = get_value(row, csv_key)
+        if value:
+            add_optional_line(lines, "AC$MASS_SPECTROMETRY", f"{label} {value}")
 
-    add_optional_line(
-    lines,
-    "AC$CHROMATOGRAPHY",
-    f"RETENTION_TIME {get_value(row, 'chromatography_retention_time')}"
-)
+    for label, attribute, csv_key in (
+        ("COLUMN_NAME", "column_name", "chromatography_column_name"),
+        ("FLOW_GRADIENT", "flow_gradient", "flow_gradient"),
+        ("FLOW_RATE", "flow_rate", "flow_rate"),
+        ("SOLVENT A", "solvent_a", "solvent_a"),
+        ("SOLVENT B", "solvent_b", "solvent_b"),
+    ):
+        value = get_value(row, csv_key) or (getattr(submission, attribute, None) or "").strip()
+        value = " ".join(value.splitlines()).strip()
+        if value:
+            add_optional_line(lines, "AC$CHROMATOGRAPHY", f"{label} {value}")
+
+    retention_time = get_value(row, "chromatography_retention_time")
+    if retention_time:
+        add_optional_line(lines, "AC$CHROMATOGRAPHY", f"RETENTION_TIME {retention_time}")
 
     lines.extend([
         f"PK$SPLASH: {splash_key}",
@@ -190,7 +214,12 @@ def generate_records_from_csv(csv_path: str, output_dir: str | Path, submission=
     output_dir.mkdir(parents=True, exist_ok=True)
 
     with open(csv_path, newline="", encoding="utf-8-sig") as file:
-        rows = [clean_row(row) for row in csv.DictReader(file)]
+        rows = []
+        for row_number, row in enumerate(csv.DictReader(file), start=2):
+            try:
+                rows.append(complete_structure(clean_row(row)))
+            except ValueError as exc:
+                raise ValueError(f"Row {row_number}: {exc}") from exc
 
     unique_inchikeys = sorted({
         get_value(row, "inchikey")

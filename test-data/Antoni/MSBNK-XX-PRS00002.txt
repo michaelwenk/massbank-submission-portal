@@ -1,0 +1,45 @@
+ACCESSION: MSBNK-XX-PRS00002
+RECORD_TITLE: Prospidium chloride; LC-ESI-QQ; MS2; CE 20 V; [M-2Cl]2+
+DATE: 2026.12.08
+AUTHORS: Kladiev A.A., Department of Pharmaceutical and Toxicological Chemistry, Medical Institute, Peoples' Friendship University of Russia named after Patrice Lumumba (RUDN University), Moscow, Russia; Barsegyan S.S., Russian Center of Forensic Medical Expertise, Ministry of Health of Russia, Moscow, Russia; Akimova V.D., Russian Center of Forensic Medical Expertise, Ministry of Health of Russia, Moscow, Russia; Sandoval C.A.E., RERC Pharmacy, RUDN University, Moscow, Russia; Uspenskaya E.V., Department of Pharmaceutical and Toxicological Chemistry, Medical Institute, RUDN University, Moscow, Russia.
+LICENSE: CC BY
+COPYRIGHT: Authors
+PUBLICATION: Kladiev AA, Barsegyan SS, Akimova VD, Sandoval CAE, Uspenskaya EV. Direct-Injection ESI-MS/MS Method for Studying Fragmentation Pathways of Prospidium Chloride. J Drug Deliv Ther. 2026;16(7):88-98. doi:10.22270/jddt.v16i7.7869
+COMMENT: Spectra deposited from LC-ESI-QQ acquisition. Column and mobile-phase details are not available for this deposit.
+COMMENT: Ionization and fragmentation mechanisms are discussed in the referenced publication (including related DIP-ESI-MS/MS experiments).
+COMMENT: CONFIDENCE Reference Standard (Level 1)
+CH$NAME: Prospidium chloride
+CH$NAME: Prospidine
+CH$NAME: Prospidin
+CH$COMPOUND_CLASS: Non-Natural Product; Alkylating antineoplastic agent; Bis-quaternary ammonium salt
+CH$FORMULA: C18H36Cl4N4O2
+CH$EXACT_MASS: 480.15924
+CH$SMILES: C1C[N+]2(CCN1CC(CCl)O)CC[N+]3(CCN(CC3)CC(CCl)O)CC2.[Cl-].[Cl-]
+CH$IUPAC: InChI=1S/C18H36Cl2N4O2.2ClH/c19-13-17(25)15-21-1-5-23(6-2-21)9-11-24(12-10-23)7-3-22(4-8-24)16-18(26)14-20;;/h17-18,25-26H,1-16H2;2*1H/q+2;;/p-2
+CH$LINK: CAS 23476-83-7
+CH$LINK: CHEMSPIDER 29616
+CH$LINK: INCHIKEY QZJPEEOEZVHUAE-UHFFFAOYSA-L
+CH$LINK: PUBCHEM CID:31937
+AC$INSTRUMENT: LCMS-8050, Shimadzu
+AC$INSTRUMENT_TYPE: LC-ESI-QQ
+AC$MASS_SPECTROMETRY: MS_TYPE MS2
+AC$MASS_SPECTROMETRY: ION_MODE POSITIVE
+AC$MASS_SPECTROMETRY: COLLISION_ENERGY 20 V
+AC$MASS_SPECTROMETRY: FRAGMENTATION_MODE CID
+AC$MASS_SPECTROMETRY: IONIZATION ESI
+AC$MASS_SPECTROMETRY: MASS_RANGE_M/Z 40-400
+AC$CHROMATOGRAPHY: RETENTION_TIME 3.27 min
+MS$FOCUSED_ION: PRECURSOR_M/Z 205.2
+MS$FOCUSED_ION: PRECURSOR_TYPE [M-2Cl]2+
+MS$DATA_PROCESSING: WHOLE LabSolutions (Shimadzu); JCAMP export
+PK$SPLASH: splash10-0a4i-1690000000-141c09f60fbb67a6f06f
+PK$NUM_PEAK: 7
+PK$PEAK: m/z int. rel.int.
+  57.25 8184 148
+  118.25 15204 276
+  156.40 4140 75
+  159.95 4141 75
+  164.30 19232 348
+  203.30 2951 53
+  205.00 55131 999
+//

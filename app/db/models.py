@@ -42,6 +42,10 @@ class Submission(Base):
 
     authors: Mapped[str | None] = mapped_column(Text)
     license: Mapped[str | None] = mapped_column(String(100))
+    copyright: Mapped[str | None] = mapped_column(Text)
+    publication: Mapped[str | None] = mapped_column(Text)
+    project: Mapped[str | None] = mapped_column(Text)
+    submission_notes: Mapped[str | None] = mapped_column(Text)
     contact_email: Mapped[str | None] = mapped_column(String(255))
     instrument_type: Mapped[str | None] = mapped_column(String(255), nullable=True)
     instrument_name: Mapped[str | None] = mapped_column(String(255), nullable=True)

@@ -1,35 +1,46 @@
 import csv
 from pathlib import Path
 
+from app.massbank.structure import complete_structure
 
+
+# Record requirements: https://github.com/MassBank/MassBank-documentation/blob/dev/MassBankRecordFormat.md
+# Authors/license come from the form; title/date/SPLASH/peak count
+# are generated. SMILES or InChI is required per row; the missing identifiers
+# are computed locally. Base peak intensity is used for relative peak intensity.
 REQUIRED_FIELDS = [
     "accession",
     "name",
-    "inchikey",
     "ms_type",
     "ms_ion_mode",
-    "ms_collision_energy",
-    "precursor_mz",
-    "precursor_type_adduct",
+    "instrument",
+    "instrument_type",
     "peaks",
     "base_peak_intensity",
 ]
 
 OPTIONAL_FIELDS = [
+    "smiles",
+    "inchi",
+    "inchikey",
     "copyright",
     "publication",
     "project",
+    # Table 1 marks CH$COMPOUND_CLASS optional, unlike section 2.2.2.
     "compound_class",
-    "smiles",
-    "inchi",
+    "ms_collision_energy",
+    "precursor_type_adduct",
     "chromatography_column_name",
     "chromatography_retention_time",
+    "flow_gradient",
+    "flow_rate",
+    "solvent_a",
+    "solvent_b",
     "precursor_intensity",
+    "precursor_mz",
     "peaks_mz",
     "authors",
     "license",
-    "instrument",
-    "instrument_type",
     "ms_ionization",
     "ms_fragmentation_mode",
 ]
@@ -73,6 +84,9 @@ def precheck_csv(csv_path: str | Path) -> dict:
                 "Missing required columns: " + ", ".join(missing_fields)
             )
 
+        if "smiles" not in headers and "inchi" not in headers:
+            errors.append("Missing structure columns: provide 'smiles' or 'inchi'.")
+
         if unknown_fields:
             warnings.append(
                 "Unknown columns found and will be ignored: " + ", ".join(unknown_fields)
@@ -83,7 +97,7 @@ def precheck_csv(csv_path: str | Path) -> dict:
         for row_number, row in enumerate(reader, start=2):
             row_count += 1
             clean = {
-                normalize_header(k): str(v).strip()
+                normalize_header(k): v.strip() if v is not None else ""
                 for k, v in row.items()
                 if k is not None
             }
@@ -93,6 +107,11 @@ def precheck_csv(csv_path: str | Path) -> dict:
                     errors.append(
                         f"Row {row_number}: missing value for required field '{field}'."
                     )
+
+            try:
+                complete_structure(clean)
+            except ValueError as exc:
+                errors.append(f"Row {row_number}: {exc}")
 
             if clean.get("peaks"):
                 for peak in clean["peaks"].split(":"):

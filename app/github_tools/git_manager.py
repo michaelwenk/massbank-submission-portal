@@ -233,6 +233,7 @@ def create_pull_request(
     submission_id,
     contributor: str,
     branch_name: str,
+    submission_notes: str | None = None,
 ) -> dict:
     url = f"{GITHUB_API}/repos/{PR_TARGET_OWNER}/{PR_TARGET_REPO}/pulls"
 
@@ -252,6 +253,9 @@ def create_pull_request(
             f"Contributor: {contributor}"
         ),
     }
+
+    if submission_notes:
+        payload["body"] += f"\n\n### Submission notes\n\n{submission_notes}"
 
     if is_new:
         payload["body"] += (

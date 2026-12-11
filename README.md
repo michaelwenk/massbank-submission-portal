@@ -228,6 +228,56 @@ uvicorn app.main:application --reload
 
 The portal is then at http://localhost:8000.
 
+The upload form's shared metadata takes precedence over matching CSV values when
+records are generated; blank optional form fields fall back to the CSV. The form
+contains authors, license, contributor, copyright, publication, project,
+contact email, submission notes and optional chromatography defaults.
+For chromatography, non-empty CSV values take precedence over the form defaults,
+independently for each field and record; absent or blank CSV values use the defaults.
+The defaults cover column name (`chromatography_column_name` in the CSV),
+`flow_gradient`, `flow_rate`, `solvent_a` and `solvent_b`. Retention time remains
+per-record CSV data. Instrument, ionization and fragmentation are read exclusively
+from each CSV row, even for submissions with legacy shared instrument values.
+Existing database values are retained. Submission
+notes are kept with the submission and included in its pull request and ZIP README.
+Existing generated records are not updated automatically; start a new submission to
+generate them again. Values previously discarded by the form must be entered again.
+
+CSV requirements follow the [MassBank record format](https://github.com/MassBank/MassBank-documentation/blob/dev/MassBankRecordFormat.md)
+for the fields supported by this portal:
+
+- Required per-row columns: `accession`, `name`, `ms_type`,
+  `ms_ion_mode`, `instrument`, `instrument_type`, and `peaks`.
+- Each row must contain either `smiles` or `inchi` (or both). The other column
+  and `inchikey` may be absent or blank. RDKit calculates the missing identifiers
+  locally, preserving specified stereochemistry, and inserts them into generated
+  records without modifying the uploaded CSV. Invalid structures, conflicting
+  SMILES/InChI pairs and mismatched supplied InChIKeys fail precheck with a row error.
+  An InChIKey alone is not sufficient.
+- `base_peak_intensity` is additionally required for relative-intensity calculation.
+  Formula and exact mass use PubChem when available, otherwise they are calculated
+  locally from the structure. PubChem lookup still sends the derived InChIKey
+  to PubChem for formula, exact mass and synonyms; structure conversion itself
+  requires no network access.
+- Authors and license are required record metadata
+  supplied by the upload form; their CSV columns are optional fallbacks.
+- Collision energy, precursor m/z, precursor adduct, ionization, fragmentation and
+  chromatography columns are optional in the CSV.
+- Record title, date, SPLASH and peak count are generated, not CSV inputs.
+- `compound_class` follows the optional classification in the specification's
+  summary table; section 2.2.2 inconsistently calls it mandatory.
+
+Passing the CSV precheck does not replace validation of the generated MassBank records.
+
+The existing CSV download buttons on the About and upload pages provide a
+[two-record example](app/static/templates/massbank_submission_template.csv), adapted
+from the Naringenin and Serine test records by Boettcher C, Institute of Plant
+Biochemistry, Halle, Germany (CC BY-SA). Use those authors and license in the form
+when testing, since form metadata takes precedence. The example uses short IDs
+`EXAMPLE001` and `EXAMPLE002`, prefixed with the contributor entered in the form.
+Use a test fork rather than submitting these examples to MassBank.
+The first example supplies only SMILES, the second only InChI.
+
 ## Security
 
 A few things that were changed or added during the test setup:

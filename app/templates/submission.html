@@ -115,102 +115,63 @@
         </details>
     </section>
 
-    <section class="panel submission-section">  
-    <div class="section-heading">
-        <span class="step-badge">2</span>
-        <div>
-            <h3>Instrument Information</h3>
-            <p>Instrument settings shared across all generated records.</p>
+    <section class="panel submission-section">
+        <div class="section-heading">
+            <span class="step-badge">2</span>
+            <div>
+                <h3>Chromatography Defaults</h3>
+                <p>
+                    Optional values shared across this submission. A non-empty value in a CSV row
+                    overrides the corresponding default for that record.
+                </p>
+            </div>
         </div>
-    </div>
-
-    <div class="form-grid">
-        <label>
-            Instrument Type <span>*</span>
-            <input type="text"
-                   name="instrument_type"
-                   placeholder="LC-ESI-QTOF"
-                   required>
-        </label>
-
-        <label>
-            Instrument Name <span>*</span>
-            <input type="text"
-                   name="instrument_name"
-                   placeholder="Agilent 6545 Q-TOF LC/MS"
-                   required>
-        </label>
-
-        <label>
-            Ionization Method <span>*</span>
-            <input type="text"
-                   name="ionization_method"
-                   placeholder="ESI"
-                   required>
-        </label>
-
-        <label>
-            Fragmentation Mode <span>*</span>
-            <input type="text"
-                   name="fragmentation_mode"
-                   placeholder="CID"
-                   required>
-        </label>
-    </div>
-</section>
-
-<section class="panel submission-section">
-    <div class="section-heading">
-        <span class="step-badge">3</span>
-        <div>
-            <h3>Chromatography Information</h3>
-            <p>LC method information used in MassBank record generation.</p>
+        <div class="form-grid">
+            <label>
+                Column Name
+                <input name="column_name" placeholder="e.g. C18 column">
+                <small>CSV: <code>chromatography_column_name</code></small>
+            </label>
+            <label>
+                Flow Rate
+                <input name="flow_rate" placeholder="0.20 mL/min">
+                <small>CSV: <code>flow_rate</code></small>
+            </label>
+            <label>
+                Mobile Phase A
+                <input name="solvent_a" placeholder="0.1% formic acid">
+                <small>CSV: <code>solvent_a</code></small>
+            </label>
+            <label>
+                Mobile Phase B
+                <input name="solvent_b" placeholder="Methanol">
+                <small>CSV: <code>solvent_b</code></small>
+            </label>
+            <label class="full-width">
+                Flow Gradient
+                <textarea name="flow_gradient" placeholder="90/10 at 0-2 min, 0/100 at 15-20 min"></textarea>
+                <small>CSV: <code>flow_gradient</code></small>
+            </label>
         </div>
-    </div>
-
-    <div class="form-grid">
-        <label>
-            Column Name
-            <input type="text"
-                   name="column_name"
-                   placeholder="Acquity BEH C18 1.7 µm, 2.1 × 150 mm (Waters)">
-        </label>
-
-        <label>
-            Flow Rate
-            <input type="text"
-                   name="flow_rate"
-                   placeholder="0.20 mL/min">
-        </label>
-
-        <label>
-            Mobile Phase A
-            <input type="text"
-                   name="solvent_a"
-                   placeholder="0.1% formic acid">
-        </label>
-
-        <label>
-            Mobile Phase B
-            <input type="text"
-                   name="solvent_b"
-                   placeholder="Methanol">
-        </label>
-
-        <label class="full-width">
-            Flow Gradient
-            <textarea name="flow_gradient"
-                      placeholder="90/10 at 0-2 min, 0/100 at 15-20 min, 90/10 at 20.1-30 min"></textarea>
-        </label>
-    </div>
-</section>
+    </section>
 
     <section class="panel submission-section">
         <div class="section-heading">
-            <span class="step-badge">4</span>
+            <span class="step-badge">3</span>
             <div>
                 <h3>Upload Files</h3>
                 <p>Upload your CSV metadata file and optional MSP peak list file.</p>
+                <p>
+                    Enter instrument and measurement conditions separately for each CSV row.
+                    The columns <code>instrument</code> and <code>instrument_type</code> are required.
+                    Ionization (<code>ms_ionization</code>), fragmentation
+                    (<code>ms_fragmentation_mode</code>) and chromatography columns are optional.
+                </p>
+                <p>
+                    Provide <code>smiles</code> or <code>inchi</code> for each record.
+                    The missing structure identifier and <code>inchikey</code> are generated locally.
+                    Invalid or conflicting structures are reported during precheck.
+                </p>
             </div>
         </div>
 
@@ -234,8 +195,13 @@
             <span class="btn-label">Run Input Precheck</span>
             <span class="btn-spinner" aria-hidden="true"></span>
         </button>
-        <a class="secondary-btn" href="{{ base }}/documentation">View CSV Template</a>
+        <a class="secondary-btn" href="{{ base }}/static/templates/massbank_submission_template.csv" download>Download CSV Example</a>
     </div>
+    <p>
+        The example spectra are by Boettcher C, Institute of Plant Biochemistry,
+        Halle, Germany (CC BY-SA). Use these authors and the CC BY-SA license above
+        when testing with this file, and submit only to a test fork.
+    </p>
 
 </form>
 {% else %}

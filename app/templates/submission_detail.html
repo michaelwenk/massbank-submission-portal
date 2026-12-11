@@ -73,6 +73,12 @@
             <strong>Contact email</strong>
             <code>{{ submission.contact_email or "—" }}</code>
         </div>
+        {% for label, value in [("Copyright", submission.copyright), ("Publication", submission.publication), ("Project", submission.project), ("Submission notes", submission.submission_notes)] %}
+        <div class="file-item">
+            <strong>{{ label }}</strong>
+            <code>{{ value or "—" }}</code>
+        </div>
+        {% endfor %}
     </div>
 </section>
 

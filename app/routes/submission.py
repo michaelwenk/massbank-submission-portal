@@ -89,11 +89,10 @@ async def precheck_upload(
     authors: str = Form(...),
     license: str = Form(...),
     contact_email: str | None = Form(None),
-    instrument_type: str = Form(...),
-    instrument_name: str = Form(...),
-    ionization_method: str = Form(...),
-    fragmentation_mode: str = Form(...),
-
+    copyright: str = Form(""),
+    publication: str = Form(""),
+    project: str = Form(""),
+    submission_notes: str = Form(""),
     column_name: str = Form(""),
     flow_gradient: str = Form(""),
     flow_rate: str = Form(""),
@@ -122,11 +121,11 @@ async def precheck_upload(
         contributor=contributor,
         authors=authors,
         license=license,
+        copyright=copyright,
+        publication=publication,
+        project=project,
+        submission_notes=submission_notes,
         contact_email=contact_email,
-        instrument_type=instrument_type,
-        instrument_name=instrument_name,
-        ionization_method=ionization_method,
-        fragmentation_mode=fragmentation_mode,
         column_name=column_name,
         flow_gradient=flow_gradient,
         flow_rate=flow_rate,
@@ -296,6 +295,8 @@ async def download_records(
             name = Path(record.file_path).name
             zf.writestr(f"{folder}/{name}", record_bytes(record))
             lines.append(f"  {record.accession}: {record.validation_status or 'not validated'}")
+        if submission.submission_notes:
+            lines.extend(["", "Submission notes:", submission.submission_notes])
         lines += [
             "",
             "To submit these records yourself:",
@@ -630,6 +631,7 @@ async def create_pull_request_for_submission(
         submission_id=submission.id,
         contributor=submission.contributor,
         branch_name=branch_name,
+        submission_notes=submission.submission_notes,
     )
 
     submission.status = SubmissionStatus.github_passed.value
